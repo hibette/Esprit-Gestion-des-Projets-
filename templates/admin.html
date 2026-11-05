@@ -1,0 +1,3821 @@
+<!doctype html>
+<html lang="fr">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta http-equiv="Cache-Control" content="no-store" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <title>ESPRIT — Service des stages — Administration</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
+  <link rel="stylesheet" href="/static/css/style.css?v=16" />
+  <link rel="stylesheet" href="/static/css/chat.css?v=6" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    body {
+      font-family: var(--font-family);
+      background: var(--gray-50);
+    }
+
+    /* Grille horizontale des statistiques KPI Admin */
+    .stats-grid {
+      display: flex;
+      flex-direction: row;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 20px;
+      width: 100%;
+    }
+
+    .stat-item {
+      flex: 1 1 130px;
+      min-width: 125px;
+      background: var(--bg-surface, #ffffff);
+      border: 1px solid var(--border-subtle, #e2e8f0);
+      border-radius: 12px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+
+    .stat-item:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+      border-color: var(--esprit-red, #ED1C24);
+    }
+
+    .admin-shell {
+      max-width: 1400px;
+      margin: 24px auto;
+      padding: 0 16px;
+    }
+
+    .admin-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .admin-top h1 {
+      margin: 0;
+    }
+
+    .admin-grid {
+      display: grid;
+      gap: 12px;
+      grid-template-columns: 1fr;
+    }
+
+    @media (min-width: 980px) {
+      .admin-grid {
+        grid-template-columns: 1.2fr .8fr;
+      }
+    }
+
+    .chart-box {
+      height: 280px;
+    }
+
+    .chart-box--sm {
+      height: 220px;
+    }
+
+    .admin-muted {
+      color: var(--text-muted);
+      font-size: var(--font-size-sm);
+    }
+
+    .admin-error {
+      color: var(--danger-color);
+      font-weight: 600;
+    }
+
+    .admin-ok {
+      color: var(--success-color);
+      font-weight: 600;
+    }
+
+    .kpi-number {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+    }
+
+    .kpi-label {
+      font-size: .75rem;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: var(--text-secondary);
+      font-weight: 700;
+    }
+
+    .toast-host {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast {
+      pointer-events: auto;
+      background: var(--background);
+      border: 1px solid var(--border);
+      border-left-width: 4px;
+      border-radius: 12px;
+      padding: 10px 12px;
+      box-shadow: var(--shadow-lg);
+      min-width: 260px;
+      max-width: 380px;
+    }
+
+    .toast--info {
+      border-left-color: var(--primary-color);
+    }
+
+    .toast--success {
+      border-left-color: var(--accent-color);
+    }
+
+    .toast--error {
+      border-left-color: var(--danger-color);
+    }
+
+    .toast-title {
+      font-weight: 800;
+      color: var(--text-primary);
+      font-size: 13px;
+    }
+
+    .toast-msg {
+      color: var(--text-secondary);
+      font-size: 13px;
+      margin-top: 2px;
+    }
+
+    .pw-inline {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-top: 8px;
+    }
+
+    /* Formulaire unifié - version horizontale */
+    .unified-form {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 16px;
+      align-items: flex-end;
+    }
+
+    .unified-form .form-group {
+      flex: 1 1 160px;
+      min-width: 140px;
+      margin-bottom: 0;
+    }
+
+    .unified-form .form-group .form-control {
+      width: 100%;
+    }
+
+    .unified-form .form-actions {
+      display: flex;
+      gap: 10px;
+      flex: 0 1 auto;
+      min-width: 160px;
+      justify-content: flex-start;
+      align-items: center;
+      margin-top: 0;
+      padding-bottom: 0;
+    }
+
+    .unified-form .form-actions .btn {
+      white-space: nowrap;
+    }
+
+    .unified-form .form-group label {
+      display: block;
+      font-weight: 600;
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+
+    .unified-form .form-group small {
+      display: block;
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    @media (max-width: 768px) {
+      .unified-form .form-group {
+        flex: 1 1 100%;
+        min-width: 100%;
+      }
+      .unified-form .form-actions {
+        flex: 1 1 100%;
+        min-width: 100%;
+        justify-content: center;
+      }
+    }
+
+    .required-star {
+      color: var(--danger-color);
+      margin-left: 2px;
+    }
+
+    /* Tableau des stagiaires */
+    .stagiaires-table-wrapper {
+      overflow-x: auto;
+      margin-top: 10px;
+    }
+
+    .stagiaires-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .stagiaires-table th {
+      background: var(--gray-100, #f1f3f5);
+      color: var(--text-primary);
+      font-weight: 700;
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 2px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      white-space: nowrap;
+    }
+
+    .stagiaires-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    .stagiaires-table tr:hover {
+      background: var(--gray-50, #f8f9fa);
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .status-badge.success {
+      background: #dcfce7;
+      color: #15803d;
+      border: 1px solid #bbf7d0;
+    }
+
+    .status-badge.warning {
+      background: #fef3c7;
+      color: #b45309;
+      border: 1px solid #fde68a;
+    }
+
+    .status-badge.danger {
+      background: #fee2e2;
+      color: #b91c1c;
+      border: 1px solid #fca5a5;
+    }
+
+    .status-badge.info {
+      background: #dbeafe;
+      color: #1d4ed8;
+      border: 1px solid #93c5fd;
+    }
+
+    .status-badge.secondary {
+      background: #f3f4f6;
+      color: #6b7280;
+      border: 1px solid #d1d5db;
+    }
+
+    .status-badge.pending {
+      background: #fef3c7;
+      color: #b45309;
+      border: 1px solid #fde68a;
+    }
+
+    .status-badge.issued {
+      background: #dcfce7;
+      color: #15803d;
+      border: 1px solid #bbf7d0;
+    }
+
+    .status-badge.rejected {
+      background: #fee2e2;
+      color: #b91c1c;
+      border: 1px solid #fca5a5;
+    }
+
+    .status-badge .fa {
+      font-size: 10px;
+    }
+
+    .doc-link {
+      color: var(--primary-color);
+      text-decoration: none;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .doc-link:hover {
+      text-decoration: underline;
+    }
+
+    .doc-link.missing {
+      color: var(--text-muted);
+      cursor: default;
+      text-decoration: none;
+    }
+
+    .doc-link.missing:hover {
+      text-decoration: none;
+    }
+
+    .expand-btn {
+      background: none;
+      border: none;
+      color: var(--primary-color);
+      cursor: pointer;
+      font-size: 14px;
+      padding: 2px 8px;
+      border-radius: 4px;
+      transition: background 0.2s;
+    }
+
+    .expand-btn:hover {
+      background: var(--gray-100);
+    }
+
+    .history-row {
+      background: var(--gray-50, #f8f9fa);
+    }
+
+    .history-row td {
+      padding: 8px 12px 12px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .history-content {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1fr;
+      gap: 12px;
+      font-size: 12px;
+      padding: 8px 0;
+    }
+
+    .history-item {
+      background: white;
+      border-radius: 6px;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+    }
+
+    .history-item .label {
+      font-weight: 600;
+      color: var(--text-secondary);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .history-item .value {
+      color: var(--text-primary);
+      font-size: 12px;
+    }
+
+    .history-item .date {
+      color: var(--text-muted);
+      font-size: 10px;
+      display: block;
+      margin-top: 2px;
+    }
+
+    @media (max-width: 768px) {
+      .history-content {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 500px) {
+      .history-content {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .stagiaires-table .stagiaire-name {
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .stagiaires-table .stagiaire-email {
+      color: var(--text-muted);
+      font-size: 12px;
+      display: block;
+    }
+
+    .filter-bar {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .filter-bar .form-group {
+      margin-bottom: 0;
+    }
+
+    /* Modal d'édition utilisateur */
+    .edit-modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 10000;
+      backdrop-filter: blur(4px);
+    }
+
+    .edit-modal {
+      background: var(--background, #fff);
+      border-radius: 16px;
+      padding: 30px;
+      max-width: 600px;
+      width: 90%;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      animation: modalFadeIn 0.25s ease;
+    }
+
+    @keyframes modalFadeIn {
+      from {
+        opacity: 0;
+        transform: scale(0.95) translateY(-20px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    .edit-modal .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid var(--border);
+    }
+
+    .edit-modal .modal-header h2 {
+      margin: 0;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .edit-modal .modal-close {
+      background: none;
+      border: none;
+      font-size: 24px;
+      cursor: pointer;
+      color: var(--text-muted);
+      padding: 0 8px;
+    }
+
+    .edit-modal .modal-close:hover {
+      color: var(--danger-color);
+    }
+
+    .edit-modal .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .edit-modal .form-grid .full-width {
+      grid-column: 1 / -1;
+    }
+
+    .edit-modal .form-group label {
+      font-weight: 600;
+      font-size: 13px;
+      color: var(--text-secondary);
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .edit-modal .form-group .form-control {
+      width: 100%;
+      padding: 10px 14px;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      transition: border-color 0.2s;
+    }
+
+    .edit-modal .form-group .form-control:focus {
+      border-color: var(--primary-color);
+      outline: none;
+    }
+
+    .edit-modal .form-group .form-control:disabled {
+      background: var(--gray-100);
+      cursor: not-allowed;
+    }
+
+    .edit-modal .modal-actions {
+      display: flex;
+      gap: 12px;
+      justify-content: flex-end;
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .edit-modal .modal-actions .btn {
+      padding: 10px 28px;
+      font-weight: 700;
+    }
+
+    @media (max-width: 600px) {
+      .edit-modal .form-grid {
+        grid-template-columns: 1fr;
+      }
+      .edit-modal .form-grid .full-width {
+        grid-column: 1;
+      }
+    }
+
+    /* === STYLES POUR LA MODALE STAGIAIRE === */
+    .stagiaire-username-link {
+      color: var(--primary-color);
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      transition: color 0.2s;
+    }
+
+    .stagiaire-username-link:hover {
+      color: var(--danger-color);
+      text-decoration: underline;
+    }
+
+    .stagiaire-detail-row {
+      display: flex;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .stagiaire-detail-row .label {
+      font-weight: 600;
+      color: var(--text-secondary);
+      width: 150px;
+      flex-shrink: 0;
+    }
+
+    .stagiaire-detail-row .value {
+      color: var(--text-primary);
+      flex: 1;
+    }
+
+    .stagiaire-detail-actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 2px solid var(--border);
+      justify-content: flex-end;
+    }
+
+    .stagiaire-edit-fields {
+      margin-top: 16px;
+      padding: 16px;
+      background: var(--gray-50);
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .stagiaire-edit-fields .form-group {
+      margin-bottom: 12px;
+    }
+
+    .stagiaire-edit-fields .form-group label {
+      display: block;
+      font-weight: 600;
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+
+    .stagiaire-edit-fields .form-group .form-control {
+      width: 100%;
+      padding: 8px 12px;
+      border: 2px solid var(--border);
+      border-radius: 6px;
+      font-size: 14px;
+    }
+
+    .stagiaire-edit-fields .form-group .form-control:focus {
+      border-color: var(--primary-color);
+      outline: none;
+    }
+
+    .stagiaire-edit-fields .form-group .form-control:disabled {
+      background: var(--gray-100);
+      cursor: not-allowed;
+    }
+
+    /* Style pour le username cliquable dans la table utilisateurs */
+    .username-link {
+      color: var(--primary-color);
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      transition: color 0.2s;
+    }
+
+    .username-link:hover {
+      color: var(--danger-color);
+      text-decoration: underline;
+    }
+
+    /* Statut du stagiaire dans la modale */
+    .stagiaire-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .stagiaire-status.complet {
+      background: #dcfce7;
+      color: #15803d;
+      border: 1px solid #bbf7d0;
+    }
+
+    .stagiaire-status.incomplet {
+      background: #fef3c7;
+      color: #b45309;
+      border: 1px solid #fde68a;
+    }
+
+    /* Styles pour la modale de détails utilisateur */
+    .user-detail-row {
+      display: flex;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .user-detail-row .label {
+      font-weight: 600;
+      color: var(--text-secondary);
+      width: 150px;
+      flex-shrink: 0;
+    }
+
+    .user-detail-row .value {
+      color: var(--text-primary);
+      flex: 1;
+    }
+
+    .user-detail-actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 2px solid var(--border);
+      justify-content: flex-end;
+    }
+
+    .user-edit-fields {
+      margin-top: 16px;
+      padding: 16px;
+      background: var(--gray-50);
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .user-edit-fields .form-group {
+      margin-bottom: 12px;
+    }
+
+    .user-edit-fields .form-group label {
+      display: block;
+      font-weight: 600;
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+
+    .user-edit-fields .form-group .form-control {
+      width: 100%;
+      padding: 8px 12px;
+      border: 2px solid var(--border);
+      border-radius: 6px;
+      font-size: 14px;
+    }
+
+    .user-edit-fields .form-group .form-control:focus {
+      border-color: var(--primary-color);
+      outline: none;
+    }
+
+    .user-edit-fields .form-group .form-control:disabled {
+      background: var(--gray-100);
+      cursor: not-allowed;
+    }
+
+    .user-role-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .user-role-badge.admin {
+      background: #dbeafe;
+      color: #1d4ed8;
+      border: 1px solid #93c5fd;
+    }
+
+    .user-role-badge.rh {
+      background: #fce4ec;
+      color: #c62828;
+      border: 1px solid #ef9a9a;
+    }
+
+    .user-role-badge.encadrant {
+      background: #e8f5e9;
+      color: #2e7d32;
+      border: 1px solid #a5d6a7;
+    }
+
+    .user-role-badge.stagiaire {
+      background: #fff3e0;
+      color: #e65100;
+      border: 1px solid #ffcc80;
+    }
+
+    .user-role-badge.employe {
+      background: #f3e5f5;
+      color: #6a1b9a;
+      border: 1px solid #ce93d8;
+    }
+
+    .user-status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .user-status-badge.active {
+      background: #dcfce7;
+      color: #15803d;
+      border: 1px solid #bbf7d0;
+    }
+
+    .user-status-badge.inactive {
+      background: #fee2e2;
+      color: #b91c1c;
+      border: 1px solid #fca5a5;
+    }
+
+    /* Gestion des champs masqués */
+    .hidden-field {
+      display: none !important;
+    }
+
+    /* Style pour le nom d'encadrant cliquable dans le tableau RH */
+    .encadrant-name-link {
+      color: var(--primary-color);
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      transition: color 0.2s;
+    }
+
+    .encadrant-name-link:hover {
+      color: var(--danger-color);
+      text-decoration: underline;
+    }
+
+    /* Modale de détails encadrant */
+    .stagiaire-list-item {
+      display: inline-block;
+      background: var(--gray-100);
+      padding: 2px 10px;
+      border-radius: 12px;
+      margin: 2px 4px 2px 0;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .stagiaire-list-item .fa {
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-right: 4px;
+    }
+
+    .stagiaire-count-badge {
+      cursor: pointer;
+      padding: 2px 10px;
+      border-radius: 12px;
+      font-weight: 700;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .stagiaire-count-badge:hover {
+      transform: scale(1.05);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+
+    .stagiaire-count-badge.complet {
+      background: #fee2e2;
+      color: #b91c1c;
+      border: 1px solid #fca5a5;
+    }
+
+    .stagiaire-count-badge.partiel {
+      background: #dbeafe;
+      color: #1d4ed8;
+      border: 1px solid #93c5fd;
+    }
+
+    .stagiaire-count-badge.vide {
+      background: #f3f4f6;
+      color: #6b7280;
+      border: 1px solid #d1d5db;
+    }
+
+    .stagiaire-popup {
+      position: absolute;
+      background: var(--background);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 16px;
+      box-shadow: var(--shadow-lg);
+      z-index: 1000;
+      min-width: 200px;
+      max-width: 300px;
+    }
+
+    .stagiaire-popup .popup-title {
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 4px;
+    }
+
+    .stagiaire-popup .popup-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .stagiaire-popup .popup-list li {
+      padding: 2px 0;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .stagiaire-popup .popup-list li .fa {
+      color: var(--text-muted);
+      margin-right: 6px;
+    }
+
+    .stagiaire-popup .popup-empty {
+      color: var(--text-muted);
+      font-size: 12px;
+      font-style: italic;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- WCAG Skip Link -->
+  <a href="#main-admin-content" class="skip-link">Passer au contenu principal</a>
+
+  <div id="toastHost" class="toast-host" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- ESPRIT Corporate Navbar -->
+  <header style="background:linear-gradient(90deg,#ED1C24 0%,#b5060c 100%);color:#fff;padding:0 24px;height:58px;display:flex;align-items:center;gap:14px;box-shadow:0 3px 14px -4px rgba(237,28,36,.4);position:sticky;top:0;z-index:900;">
+    <div style="width:36px;height:36px;background:rgba(255,255,255,.15);border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:1.05rem;border:1px solid rgba(255,255,255,.22);">E</div>
+    <span style="font-size:1rem;font-weight:800;letter-spacing:-.01em;">ESPRIT</span>
+    <span style="font-size:.8rem;opacity:.65;font-weight:500;">Service des stages — Administration</span>
+    <div style="flex:1;"></div>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <button id="btnThemeToggle" class="btn btn-sm" aria-label="Changer de thème" style="background:rgba(255,255,255,.13);color:#fff;border:1px solid rgba(255,255,255,.22);font-size:12px;display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+        <i id="themeIcon" class="fas fa-moon"></i>
+        <span id="themeLabel">Sombre</span>
+      </button>
+      <button id="btnLogout" class="btn btn-sm" style="background:rgba(255,255,255,.13);color:#fff;border:1px solid rgba(255,255,255,.22);font-size:12px;">Déconnexion</button>
+    </div>
+  </header>
+
+  <main class="admin-shell" id="main-admin-content" tabindex="-1">
+
+    <div class="admin-top" style="margin-top:20px;">
+      <div>
+        <h1 style="margin:0;font-size:1.5rem;font-weight:800;color:var(--text-primary);">Dashboard Admin</h1>
+        <div id="status" class="admin-muted">Chargement…</div>
+      </div>
+    </div>
+
+    <!-- KPI cards -->
+    <div class="stats-grid" id="kpis" style="display: flex; flex-direction: row; flex-wrap: wrap; gap: 14px; margin-bottom: 20px; width: 100%;">
+      <div class="stat-item">
+        <div class="kpi-label"><i class="fas fa-users" style="color: #ED1C24; margin-right: 5px;"></i>Users</div>
+        <div class="kpi-number" data-kpi="users">0</div>
+        <div class="admin-muted">Total</div>
+      </div>
+      <div class="stat-item">
+        <div class="kpi-label"><i class="fas fa-user-shield" style="color: #6366f1; margin-right: 5px;"></i>Admins</div>
+        <div class="kpi-number" data-kpi="admins">0</div>
+        <div class="admin-muted">Supervision</div>
+      </div>
+      <div class="stat-item">
+        <div class="kpi-label"><i class="fas fa-user-tie" style="color: #ec4899; margin-right: 5px;"></i>RH</div>
+        <div class="kpi-number" data-kpi="rh">0</div>
+        <div class="admin-muted">Gestion</div>
+      </div>
+      <div class="stat-item">
+        <div class="kpi-label"><i class="fas fa-chalkboard-teacher" style="color: #f59e0b; margin-right: 5px;"></i>Encadrants</div>
+        <div class="kpi-number" data-kpi="encadrants">0</div>
+        <div class="admin-muted">Encadrement</div>
+      </div>
+      <div class="stat-item">
+        <div class="kpi-label"><i class="fas fa-user-graduate" style="color: #3b82f6; margin-right: 5px;"></i>Stagiaires</div>
+        <div class="kpi-number" data-kpi="stagiaires">0</div>
+        <div class="admin-muted">Population</div>
+      </div>
+      <div class="stat-item">
+        <div class="kpi-label"><i class="fas fa-file-alt" style="color: #10b981; margin-right: 5px;"></i>Rapports</div>
+        <div class="kpi-number" data-kpi="rapports">0</div>
+        <div class="admin-muted">Dépôts</div>
+      </div>
+      <div class="stat-item">
+        <div class="kpi-label"><i class="fas fa-certificate" style="color: #8b5cf6; margin-right: 5px;"></i>Attestations</div>
+        <div class="kpi-number" data-kpi="attestations">0</div>
+        <div class="admin-muted">Demandes</div>
+      </div>
+      <div class="stat-item">
+        <div class="kpi-label"><i class="fas fa-link" style="color: #06b6d4; margin-right: 5px;"></i>Affectations</div>
+        <div class="kpi-number" data-kpi="affectations">0</div>
+        <div class="admin-muted">Liens RH</div>
+      </div>
+    </div>
+
+    <!-- ========================================================= -->
+<!-- FORMULAIRE UNIFIÉ - Création de tous les types d'utilisateurs -->
+<!-- ========================================================= -->
+<div class="card" style="margin-top:12px;">
+    <h3 class="card-header" style="display: flex; align-items: center; gap: 10px; text-align: left; justify-content: flex-start; background: linear-gradient(135deg, #f8f9fa 0%, #fff 100%); border-bottom: 2px solid #ED1C24;">
+        <i class="fas fa-user-plus" style="color: #ED1C24; font-size: 18px;"></i>
+        <span style="font-weight: 700; font-size: 16px; color: #333;">Créer un compte utilisateur</span>
+        <span style="font-size: 12px; font-weight: 400; color: #6c757d; margin-left: auto;">
+            <i class="fas fa-info-circle"></i> Remplissez tous les champs obligatoires (*)
+        </span>
+    </h3>
+    <div class="card-body" style="padding: 20px;">
+        <!-- Message d'information -->
+        <div id="createUserMsgUnified" class="admin-muted" style="margin-bottom: 12px;"></div>
+
+        <!-- Formulaire en 3 colonnes -->
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px 25px;">
+            
+            <!-- === COLONNE 1 === -->
+            <div>
+                <!-- Rôle -->
+                <div class="form-group" style="margin-bottom: 12px;">
+                    <label for="userRoleUnified" style="font-weight: 600; font-size: 13px; color: #333; display: block; margin-bottom: 4px;">
+                        <i class="fas fa-id-badge" style="color: #ED1C24; width: 16px;"></i>
+                        Rôle <span class="required-star" style="color: #ED1C24;">*</span>
+                    </label>
+                    <select id="userRoleUnified" class="form-control" style="height: 38px; font-size: 14px; border-radius: 6px; border: 1px solid #d1d5db; width: 100%; padding: 0 10px; background: white;">
+                        <option value="stagiaire">🎓 Stagiaire</option>
+                        <option value="encadrant">👨‍🏫 Encadrant</option>
+                        <option value="employé">👔 Employé</option>
+                        <option value="RH">📋 RH</option>
+                    </select>
+                </div>
+
+                <!-- Nom -->
+                <div class="form-group" style="margin-bottom: 12px;">
+                    <label for="userNomUnified" style="font-weight: 600; font-size: 13px; color: #333; display: block; margin-bottom: 4px;">
+                        <i class="fas fa-user" style="color: #ED1C24; width: 16px;"></i>
+                        Nom <span class="required-star" style="color: #ED1C24;">*</span>
+                    </label>
+                    <input id="userNomUnified" class="form-control" placeholder="Ben Ali" style="height: 38px; font-size: 14px; border-radius: 6px; border: 1px solid #d1d5db; width: 100%; padding: 0 12px;" />
+                </div>
+
+                <!-- Prénom -->
+                <div class="form-group" style="margin-bottom: 12px;">
+                    <label for="userPrenomUnified" style="font-weight: 600; font-size: 13px; color: #333; display: block; margin-bottom: 4px;">
+                        <i class="fas fa-user" style="color: #ED1C24; width: 16px;"></i>
+                        Prénom <span class="required-star" style="color: #ED1C24;">*</span>
+                    </label>
+                    <input id="userPrenomUnified" class="form-control" placeholder="Ahmed" style="height: 38px; font-size: 14px; border-radius: 6px; border: 1px solid #d1d5db; width: 100%; padding: 0 12px;" />
+                </div>
+
+                <!-- CIN -->
+                <div class="form-group" style="margin-bottom: 12px;">
+                    <label for="userCinUnified" style="font-weight: 600; font-size: 13px; color: #333; display: block; margin-bottom: 4px;">
+                        <i class="fas fa-id-card" style="color: #ED1C24; width: 16px;"></i>
+                        Numéro CIN
+                    </label>
+                    <input id="userCinUnified" class="form-control" placeholder="07123456" maxlength="10" style="height: 38px; font-size: 14px; border-radius: 6px; border: 1px solid #d1d5db; width: 100%; padding: 0 12px;" />
+                </div>
+            </div>
+
+            <!-- === COLONNE 2 === -->
+            <div>
+                <!-- Username -->
+                <div class="form-group" style="margin-bottom: 12px;">
+                    <label for="userUsernameUnified" style="font-weight: 600; font-size: 13px; color: #333; display: block; margin-bottom: 4px;">
+                        <i class="fas fa-at" style="color: #ED1C24; width: 16px;"></i>
+                        Nom d'utilisateur <span class="required-star" style="color: #ED1C24;">*</span>
+                    </label>
+                    <input id="userUsernameUnified" class="form-control" placeholder="ahmed.benali" style="height: 38px; font-size: 14px; border-radius: 6px; border: 1px solid #d1d5db; width: 100%; padding: 0 12px;" />
+                    <small style="font-size: 10px; color: #6c757d; display: block; margin-top: 3px;">
+                        <i class="fas fa-info-circle"></i> Unique, sans espaces
+                    </small>
+                </div>
+
+                <!-- Email -->
+                <div class="form-group" style="margin-bottom: 12px;">
+                    <label for="userEmailUnified" style="font-weight: 600; font-size: 13px; color: #333; display: block; margin-bottom: 4px;">
+                        <i class="fas fa-envelope" style="color: #ED1C24; width: 16px;"></i>
+                        Email <span class="required-star" style="color: #ED1C24;">*</span>
+                    </label>
+                    <input id="userEmailUnified" type="email" class="form-control" placeholder="ahmed@esprit.tn" style="height: 38px; font-size: 14px; border-radius: 6px; border: 1px solid #d1d5db; width: 100%; padding: 0 12px;" />
+                </div>
+
+                <!-- Mot de passe -->
+                <div class="form-group" style="margin-bottom: 12px;">
+                    <label for="userPasswordUnified" style="font-weight: 600; font-size: 13px; color: #333; display: block; margin-bottom: 4px;">
+                        <i class="fas fa-lock" style="color: #ED1C24; width: 16px;"></i>
+                        Mot de passe
+                        <span style="font-size: 11px; font-weight: 400; color: #6c757d;">(par défaut: 00000000)</span>
+                    </label>
+                    <input id="userPasswordUnified" type="password" class="form-control" value="00000000" readonly style="height: 38px; font-size: 14px; border-radius: 6px; border: 1px solid #d1d5db; width: 100%; padding: 0 12px; background: #f8f9fa; cursor: not-allowed;" />
+                    <small style="font-size: 10px; color: #28a745; display: block; margin-top: 3px;">
+                        <i class="fas fa-check-circle"></i> Mot de passe par défaut : <strong>00000000</strong>
+                    </small>
+                </div>
+
+                <!-- Numéro de téléphone -->
+                <div class="form-group" style="margin-bottom: 12px;">
+                    <label for="userPhoneUnified" style="font-weight: 600; font-size: 13px; color: #333; display: block; margin-bottom: 4px;">
+                        <i class="fas fa-phone" style="color: #ED1C24; width: 16px;"></i>
+                        Numéro de téléphone
+                    </label>
+                    <input id="userPhoneUnified" class="form-control" placeholder="+216 98 123 456" style="height: 38px; font-size: 14px; border-radius: 6px; border: 1px solid #d1d5db; width: 100%; padding: 0 12px;" />
+                </div>
+            </div>
+            <!-- === COLONNE 3 === -->
+            <div>
+                <!-- Département -->
+                <div class="form-group" id="departementGroup" style="margin-bottom: 12px;">
+                    <label for="userDepartementUnified" style="font-weight: 600; font-size: 13px; color: #333; display: block; margin-bottom: 4px;">
+                        <i class="fas fa-building" style="color: #ED1C24; width: 16px;"></i>
+                        Département <span class="required-star" id="deptRequiredStar" style="color: #ED1C24;">*</span>
+                    </label>
+                    <select id="userDepartementUnified" class="form-control" style="height: 38px; font-size: 14px; border-radius: 6px; border: 1px solid #d1d5db; width: 100%; padding: 0 10px; background: white;">
+                        <option value="">Sélectionner</option>
+                        <option value="Télécommunication">Télécommunication</option>
+                        <option value="Cybersécurité"> Cybersécurité</option>
+                        <option value="Finance"> Finance</option>
+                        <option value="Marketing">Marketing</option>
+                        <option value="Vente"> Vente</option>
+                        <option value="RH"> RH</option>
+                        <option value="IT"> IT</option>
+                        <option value="Cloud"> Cloud</option>
+                        <option value="Développement"> Développement</option>
+                        <option value="Business intelligence"> Business Intelligence</option>
+                        <option value="DATA"> DATA</option>
+                        <option value="Réseaux et Infrastructure"> Réseaux et Infrastructure </option>
+                        <option value="Support"> Support</option>
+                    </select>
+                    <small id="deptHelper" style="font-size: 10px; color: #6c757d; display: block; margin-top: 3px;">
+                        <i class="fas fa-info-circle"></i> Obligatoire pour encadrants et RH
+                    </small>
+                </div>
+
+                <!-- Fonction (visible pour encadrant, employé, RH) -->
+                <div class="form-group" id="fonctionGroup" style="margin-bottom: 12px;">
+                    <label for="userFonctionUnified" style="font-weight: 600; font-size: 13px; color: #333; display: block; margin-bottom: 4px;">
+                        <i class="fas fa-briefcase" style="color: #ED1C24; width: 16px;"></i>
+                        Fonction <span class="required-star" id="fonctionRequiredStar" style="color: #ED1C24;">*</span>
+                    </label>
+                    <select id="userFonctionUnified" class="form-control" style="height: 38px; font-size: 14px; border-radius: 6px; border: 1px solid #d1d5db; width: 100%; padding: 0 10px; background: white;">
+                        <option value="">Sélectionner une fonction</option>
+                        <option value="Ingénieur"> Ingénieur</option>
+                        <option value="Technicien"> Technicien</option>
+                        <option value="Chef de projet"> Chef de projet</option>
+                        <option value="Consultant"> Consultant</option>
+                        <option value="Chef département"> Chef département</option>
+                        <option value="Manager"> Manager</option>
+                        <option value="Développeur"> Développeur</option>
+                        <option value="Analyste"> Analyste</option>       
+                        <option value="Responsable"> Responsable</option>
+                    </select>
+                    <small id="fonctionHelper" style="font-size: 10px; color: #6c757d; display: block; margin-top: 3px;">
+                        <i class="fas fa-info-circle"></i> Obligatoire pour les encadrants
+                    </small>
+                </div>
+
+                <!-- Type de stage (visible uniquement pour stagiaire) -->
+                <div class="form-group hidden-field" id="typeStageGroup" style="margin-bottom: 12px;">
+                    <label for="userTypeStageUnified" style="font-weight: 600; font-size: 13px; color: #333; display: block; margin-bottom: 4px;">
+                        <i class="fas fa-graduation-cap" style="color: #ED1C24; width: 16px;"></i>
+                        Type de stage <span class="required-star" id="typeStageRequiredStar" style="color: #ED1C24;">*</span>
+                    </label>
+                    <select id="userTypeStageUnified" class="form-control" style="height: 38px; font-size: 14px; border-radius: 6px; border: 1px solid #d1d5db; width: 100%; padding: 0 10px; background: white;">
+                        <option value="">Sélectionner un type de stage</option>
+                        <option value="Stage été"> Stage été</option>
+                        <option value="Stage technicien"> Stage technicien</option>
+                        <option value="Stage PFE"> Stage PFE</option>
+                    </select>
+                    <small id="typeStageHelper" style="font-size: 10px; color: #6c757d; display: block; margin-top: 3px;">
+                        <i class="fas fa-info-circle"></i> Obligatoire pour les stagiaires
+                    </small>
+                </div>
+
+                <!-- Adresse -->
+                <div class="form-group" style="margin-bottom: 12px;">
+                    <label for="userAdresseUnified" style="font-weight: 600; font-size: 13px; color: #333; display: block; margin-bottom: 4px;">
+                        <i class="fas fa-map-marker-alt" style="color: #ED1C24; width: 16px;"></i>
+                        Adresse
+                    </label>
+                    <input id="userAdresseUnified" class="form-control" placeholder="12 Rue Hédi Nouira, Ariana" style="height: 38px; font-size: 14px; border-radius: 6px; border: 1px solid #d1d5db; width: 100%; padding: 0 12px;" />
+                </div>
+            </div>
+        </div>
+
+
+        <!-- Boutons d'action -->
+        <div style="margin-top: 20px; padding-top: 15px; border-top: 1px solid #e9ecef; display: flex; gap: 12px; justify-content: flex-end; flex-wrap: wrap;">
+            <button class="btn btn-secondary" id="btnClearFormUnified" style="padding: 10px 25px; border-radius: 6px; border: 1px solid #d1d5db; background: #f8f9fa; color: #495057; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: all 0.2s ease;" onmouseover="this.style.background='#e9ecef'" onmouseout="this.style.background='#f8f9fa'">
+                <i class="fas fa-eraser"></i> Effacer
+            </button>
+            <button class="btn btn-danger" id="btnCreateUserUnified" style="background: #ED1C24; border: none; color: white; font-weight: 700; padding: 10px 35px; border-radius: 6px; font-size: 14px; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: all 0.2s ease; box-shadow: 0 2px 8px rgba(237, 28, 36, 0.3);" onmouseover="this.style.background='#c00a12'; this.style.boxShadow='0 4px 12px rgba(237, 28, 36, 0.4)'" onmouseout="this.style.background='#ED1C24'; this.style.boxShadow='0 2px 8px rgba(237, 28, 36, 0.3)'">
+                <i class="fas fa-plus-circle"></i> Créer le compte
+            </button>
+        </div>
+
+        <!-- Aide pour le mot de passe -->
+        <div style="margin-top: 10px; font-size: 11px; color: #6c757d; display: flex; align-items: center; gap: 8px; justify-content: flex-end;">
+            <i class="fas fa-info-circle"></i>
+            <span>Un email contenant les identifiants de connexion sera envoyé automatiquement à l'utilisateur.</span>
+        </div>
+    </div>
+</div>
+
+    <!-- ========================================================= -->
+    <!-- GRAPHIQUE : RÉPARTITION UTILISATEURS -->
+    <!-- ========================================================= -->
+    <div class="admin-grid" style="margin-top:12px;">
+      <div class="card">
+        <h3 class="card-header">Répartition utilisateurs</h3>
+        <div class="card-body">
+          <div class="chart-box chart-box--sm"><canvas id="chartRoles"></canvas></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3 class="card-header">Attestations (statut)</h3>
+        <div class="card-body">
+          <div class="chart-box chart-box--sm"><canvas id="chartAttest"></canvas></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- TABLEAU DES STAGIAIRES -->
+    <!-- ========================================================= -->
+    <div class="card" style="margin-top:12px;">
+      <h3 class="card-header" style="display: flex; align-items: center; gap: 10px; text-align: left; justify-content: flex-start;">
+        <i class="fas fa-users" style="color: #ED1C24;"></i>
+    <span>Suivi des Stagiaires</span>
+        <span style="font-size:12px;font-weight:400;color:var(--text-muted);margin-left:auto;">
+        
+        </span>
+        <button class="btn btn-secondary btn-sm" id="btnRefreshStagiaires" style="margin-left:auto;">
+          <i class="fas fa-sync-alt"></i> Rafraîchir
+        </button>
+      </h3>
+      <div class="card-body">
+        <!-- Barre de filtre -->
+        <div class="filter-bar">
+          <div class="form-group" style="min-width:200px;">
+            <input id="searchStagiaire" class="form-control" placeholder="🔍 Rechercher un stagiaire..." />
+          </div>
+          <div class="form-group" style="min-width:160px;">
+            <select id="filterEncadrant" class="form-control">
+              <option value="">Tous les encadrants</option>
+            </select>
+          </div>
+          <div class="form-group" style="min-width:160px;">
+            <select id="filterTypeStage" class="form-control">
+              <option value="">📋 Tous les types</option>
+              <option value="Stage été">Stage été</option>
+              <option value="Stage technicien">Stage technicien</option>
+              <option value="Stage PFE">Stage PFE</option>
+            </select>
+          </div>
+          <div class="form-group" style="min-width:140px;">
+            <select id="filterStatut" class="form-control">
+              <option value="">Tous les statuts</option>
+              <option value="complet">Complet</option>
+              <option value="incomplet">Incomplet</option>
+              <option value="sans_encadrant">Sans encadrant</option>
+              <option value="sans_rapport">Sans rapport</option>
+              <option value="sans_dossier">Sans dossier</option>
+              <option value="attestation_attente">Attestation en attente</option>
+            </select>
+          </div>
+          <span id="stagiairesCount" class="admin-muted" style="margin-left:auto;"></span>
+        </div>
+
+        <div class="stagiaires-table-wrapper">
+          <table class="stagiaires-table" id="stagiairesTable">
+            <thead>
+              <tr>
+                <th style="width:30px;"></th>
+                <th>Nom</th>
+                <th>Prénom</th>
+                <th>Username</th>
+                <th>Email</th>
+                <th>Département</th>
+                <th>Type de stage</th>
+                <th>Dossier Numérique</th>
+                <th>Rapport de Stage</th>
+                <th>Encadrant</th>
+                <th>Attestation</th>
+              </tr>
+            </thead>
+            <tbody id="stagiairesTableBody">
+              <tr>
+                <td colspan="11" class="text-center admin-muted">Chargement des stagiaires...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODALE DE CONSULTATION/MODIFICATION STAGIAIRE -->
+    <!-- ========================================================= -->
+    <div id="stagiaireModal" class="edit-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="stagiaireModalTitle" style="display:none;">
+      <div class="edit-modal" style="max-width:700px;">
+        <div class="modal-header">
+          <h2 id="stagiaireModalTitle"><i class="fas fa-user-graduate"></i> Détails du stagiaire</h2>
+          <button class="modal-close" onclick="closeStagiaireModal()" aria-label="Fermer la boîte de dialogue">&times;</button>
+        </div>
+        <div id="stagiaireModalContent">
+          <div class="text-center admin-muted"><i class="fas fa-spinner fa-spin"></i> Chargement...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODALE DE DÉTAILS UTILISATEUR (clique sur username) -->
+    <!-- ========================================================= -->
+    <div id="userDetailModal" class="edit-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="userDetailModalTitle" style="display:none;">
+      <div class="edit-modal" style="max-width:650px;">
+        <div class="modal-header">
+          <h2 id="userDetailModalTitle"><i class="fas fa-user"></i> Détails de l'utilisateur</h2>
+          <button class="modal-close" onclick="closeUserDetailModal()" aria-label="Fermer la boîte de dialogue">&times;</button>
+        </div>
+        <div id="userDetailModalContent">
+          <div class="text-center admin-muted"><i class="fas fa-spinner fa-spin"></i> Chargement...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODALE DE DÉTAILS ENCADRANT -->
+    <!-- ========================================================= -->
+    <div id="encadrantDetailModal" class="edit-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="encadrantDetailModalTitle" style="display:none;">
+      <div class="edit-modal" style="max-width:700px;">
+        <div class="modal-header">
+          <h2 id="encadrantDetailModalTitle"><i class="fas fa-chalkboard-teacher"></i> Détails de l'encadrant</h2>
+          <button class="modal-close" onclick="closeEncadrantDetailModal()" aria-label="Fermer la boîte de dialogue">&times;</button>
+        </div>
+        <div id="encadrantDetailModalContent">
+          <div class="text-center admin-muted"><i class="fas fa-spinner fa-spin"></i> Chargement...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- LISTE DES UTILISATEURS (ADMIN) -->
+    <!-- ========================================================= -->
+    <div class="card" style="margin-top:12px;">
+     <h3 class="card-header" style="display: flex; align-items: center; gap: 10px; text-align: left; justify-content: flex-start;">
+    <i class="fas fa-users-cog" style="color: #ED1C24;"></i>
+    <span>Gestion des utilisateurs</span>
+</h3>
+      <div class="card-body">
+        <!-- Barre de recherche et filtres -->
+        <div class="filter-bar" style="display:flex; flex-wrap:wrap; gap:12px; align-items:flex-end; margin-bottom:12px;">
+          <!-- Recherche textuelle -->
+          <div class="form-group" style="flex:2; min-width:250px;">
+            <label for="searchQ"><i class="fas fa-search"></i> Recherche</label>
+            <input id="searchQ" class="form-control" placeholder="Rechercher par lettre, nom, prénom, username ou email..." />
+            <small class="admin-muted" style="display:block;margin-top:4px;">La recherche s'effectue en temps réel</small>
+          </div>
+          
+          <!-- Filtre par rôle -->
+          <div class="form-group" style="flex:1; min-width:150px;">
+            <label for="searchRole"><i class="fas fa-user-tag"></i> Rôle</label>
+            <select id="searchRole" class="form-control">
+              <option value="">Tous les rôles</option>
+              <option value="RH">RH</option>
+              <option value="encadrant">Encadrant</option>
+              <option value="stagiaire">Stagiaire</option>
+              <option value="employé">Employé</option>
+              <option value="admin">Admin</option>
+            </select>
+          </div>
+          
+          <!-- Filtre par département -->
+          <div class="form-group" style="flex:1; min-width:150px;">
+            <label for="searchDepartement"><i class="fas fa-building"></i> Département</label>
+            <select id="searchDepartement" class="form-control">
+              <option value="">Tous les départements</option>
+              <option value="Télécommunication">Télécommunication</option>
+              <option value="Cybersécurité">Cybersécurité</option>
+              <option value="Finance">Finance</option>
+              <option value="Marketing">Marketing</option>
+              <option value="Vente">Vente</option>
+              <option value="RH">RH</option>
+              <option value="IT">IT</option>
+              <option value="Cloud">Cloud</option>
+              <option value="Développement">Développement</option>
+              <option value="Business intelligence">Business intelligence</option>
+              <option value="DATA">DATA</option>
+              <option value="Réseaux">Réseaux</option>
+              <option value="Sécurité">Sécurité</option>
+              <option value="Infrastructure">Infrastructure</option>
+              <option value="Support">Support</option>
+            </select>
+          </div>
+          
+          <!-- Filtre par fonction -->
+          <div class="form-group" style="flex:1; min-width:150px;">
+            <label for="searchFonction"><i class="fas fa-briefcase"></i> Fonction</label>
+            <select id="searchFonction" class="form-control">
+              <option value="">Toutes les fonctions</option>
+              <option value="Stagiaire">Stagiaire</option>
+              <option value="Ingénieur">Ingénieur</option>
+              <option value="Technicien">Technicien</option>
+              <option value="Chef de projet">Chef de projet</option>
+              <option value="Consultant">Consultant</option>
+              <option value="Chef département">Chef département</option>
+              <option value="Manager">Manager</option>
+              <option value="Développeur">Développeur</option>
+              <option value="Analyste">Analyste</option>
+              <option value="Architecte">Architecte</option>
+              <option value="Responsable">Responsable</option>
+            </select>
+          </div>
+          
+          <!-- Bouton de réinitialisation -->
+          <div class="form-group" style="flex:0 0 auto;">
+            <label>&nbsp;</label>
+            <button class="btn btn-secondary" id="btnResetFilters" style="white-space:nowrap;">
+              <i class="fas fa-undo"></i> Réinitialiser
+            </button>
+          </div>
+        </div>
+        
+        <!-- Résultats -->
+        <div id="usersAdmin" style="margin-top:10px;"></div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- MODALE D'ÉDITION UTILISATEUR (utilisée par les boutons Modifier) -->
+  <!-- ========================================================= -->
+  <div id="editUserModal" class="edit-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="editUserModalTitle" style="display:none;">
+    <div class="edit-modal">
+      <div class="modal-header">
+        <h2 id="editUserModalTitle"><i class="fas fa-user-edit"></i> Modifier l'utilisateur</h2>
+        <button class="modal-close" onclick="closeEditModal()" aria-label="Fermer la boîte de dialogue">&times;</button>
+      </div>
+      <div class="form-grid">
+        <input type="hidden" id="editUserId" />
+
+        <div class="form-group">
+          <label for="editPrenom">Prénom <span class="required-star">*</span></label>
+          <input id="editPrenom" class="form-control" placeholder="Ahmed" />
+        </div>
+
+        <div class="form-group">
+          <label for="editNom">Nom <span class="required-star">*</span></label>
+          <input id="editNom" class="form-control" placeholder="Ben Ali" />
+        </div>
+
+        <div class="form-group full-width">
+          <label for="editUsername">Nom d'utilisateur <span class="required-star">*</span></label>
+          <input id="editUsername" class="form-control" placeholder="ahmed.benali" />
+          <small>Modifiez le nom d'utilisateur si nécessaire</small>
+        </div>
+
+        <div class="form-group full-width">
+          <label for="editEmail">Email <span class="required-star">*</span></label>
+          <input id="editEmail" type="email" class="form-control" placeholder="email@esprit.tn" />
+        </div>
+
+        <div class="form-group">
+          <label for="editRole">Rôle</label>
+          <select id="editRole" class="form-control">
+            <option value="stagiaire">Stagiaire</option>
+            <option value="encadrant">Encadrant</option>
+            <option value="employé">Employé</option>
+            <option value="RH">RH</option>
+            <option value="admin">Admin</option>
+          </select>
+          <small class="admin-muted" id="editRoleWarning" style="display:none;color:var(--danger-color);">
+            ⚠️ Modification de rôle interdite pour les admins et les RH.
+          </small>
+        </div>
+
+        <div class="form-group">
+          <label for="editDepartement">Département</label>
+          <select id="editDepartement" class="form-control">
+            <option value="">Sélectionner un département</option>
+            <option value="Télécommunication">Télécommunication</option>
+            <option value="Cybersécurité">Cybersécurité</option>
+            <option value="Finance">Finance</option>
+            <option value="Marketing">Marketing</option>
+            <option value="Vente">Vente</option>
+            <option value="RH">RH</option>
+            <option value="IT">IT</option>
+            <option value="Cloud">Cloud</option>
+            <option value="Développement">Développement</option>
+            <option value="Business intelligence">Business intelligence</option>
+            <option value="DATA">DATA</option>
+            <option value="Réseaux">Réseaux</option>
+            <option value="Sécurité">Sécurité</option>
+            <option value="Infrastructure">Infrastructure</option>
+            <option value="Support">Support</option>
+          </select>
+        </div>
+
+        <div class="form-group full-width">
+          <label for="editFonction">Fonction</label>
+          <select id="editFonction" class="form-control">
+            <option value="">Sélectionner une fonction</option>
+            <option value="Ingénieur">Ingénieur</option>
+            <option value="Technicien">Technicien</option>
+            <option value="Chef de projet">Chef de projet</option>
+            <option value="Consultant">Consultant</option>
+            <option value="Chef département">Chef département</option>
+            <option value="Manager">Manager</option>
+            <option value="Développeur">Développeur</option>
+            <option value="Analyste">Analyste</option>
+            <option value="TeamLeader">Teamleader</option>
+            <option value="Responsable">Responsable</option>
+          </select>
+          <small class="admin-muted">Fonction de l'utilisateur</small>
+        </div>
+
+        <div class="form-group full-width">
+          <label for="editPassword">Nouveau mot de passe (optionnel)</label>
+          <input id="editPassword" type="password" class="form-control" placeholder="Laisser vide pour ne pas changer" />
+          <small class="admin-muted">Min 6 caractères. Laissé vide = mot de passe inchangé.</small>
+        </div>
+
+        <div class="full-width">
+          <div id="editUserMsg" class="admin-muted" style="margin-top:8px;"></div>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn btn-secondary" onclick="closeEditModal()">Annuler</button>
+        <button class="btn btn-primary" id="btnSaveEditUser">
+          <i class="fas fa-save"></i> Enregistrer
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <script>
+    // =========================================================
+    // FONCTIONS API
+    // =========================================================
+    async function apiGet(url) {
+      const res = await fetch(url, { credentials: 'include' });
+      const text = await res.text();
+      let data = null;
+      try { data = JSON.parse(text); } catch { data = text; }
+      if (!res.ok) throw new Error((data && data.error) ? data.error : ('HTTP ' + res.status));
+      return data;
+    }
+
+    async function apiJson(method, url, payload) {
+      const res = await fetch(url, {
+        method,
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: payload ? JSON.stringify(payload) : undefined,
+      });
+      const text = await res.text();
+      let data = null;
+      try { data = JSON.parse(text); } catch { data = text; }
+      if (!res.ok) throw new Error((data && data.error) ? data.error : ('HTTP ' + res.status));
+      return data;
+    }
+
+    window.__me = null;
+    let allUsersData = [];
+
+    // =========================================================
+    // FONCTIONS D'AFFICHAGE
+    // =========================================================
+    function renderCards(counts) {
+      const map = {
+        users: counts.users,
+        admins: counts.admins,
+        rh: counts.rh,
+        encadrants: counts.encadrants,
+        stagiaires: counts.stagiaires,
+        projets: counts.projets,
+        affectations: counts.affectations,
+        rapports: counts.rapports,
+        attestations: counts.attestations,
+      };
+      Object.keys(map).forEach(k => animateNumber(`[data-kpi="${k}"]`, map[k]));
+    }
+
+    function animateNumber(selector, target) {
+      const el = document.querySelector(selector);
+      if (!el) return;
+      const start = 0;
+      const end = Number(target || 0);
+      const dur = 650;
+      const t0 = performance.now();
+      function tick(t) {
+        const p = Math.min(1, (t - t0) / dur);
+        const eased = 1 - Math.pow(1 - p, 3);
+        const val = Math.round(start + (end - start) * eased);
+        el.textContent = String(val);
+        if (p < 1) requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    }
+
+    function toast(message, type = 'info', title = null) {
+      const host = document.getElementById('toastHost');
+      if (!host) return;
+      const el = document.createElement('div');
+      el.className = `toast toast--${type}`;
+      const safeTitle = title || (type === 'success' ? 'Succès' : type === 'error' ? 'Erreur' : 'Info');
+      el.innerHTML = `<div class="toast-title">${safeTitle}</div><div class="toast-msg"></div>`;
+      el.querySelector('.toast-msg').textContent = String(message || '');
+      host.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity .2s ease';
+        setTimeout(() => el.remove(), 220);
+      }, 3800);
+    }
+
+    // =========================================================
+    // TABLEAU DES STAGIAIRES
+    // =========================================================
+    let stagiairesData = [];
+    let expandedRows = new Set();
+
+    function getAttestationBadge(statut) {
+      const map = {
+        'en attente': '<span class="status-badge pending"><i class="fas fa-clock"></i> En attente</span>',
+        'Traitée': '<span class="status-badge issued"><i class="fas fa-check-circle"></i> Émise</span>',
+        'refusée': '<span class="status-badge rejected"><i class="fas fa-times-circle"></i> Refusée</span>'
+      };
+      return map[statut] || `<span class="status-badge secondary">-</span>`;
+    }
+
+    function formatDate(dateStr) {
+      if (!dateStr) return '-';
+      try {
+        return new Date(dateStr).toLocaleDateString('fr-FR', {
+          day: '2-digit',
+          month: '2-digit',
+          year: 'numeric'
+        });
+      } catch {
+        return dateStr;
+      }
+    }
+
+    function formatDateTime(dateStr) {
+      if (!dateStr) return '-';
+      try {
+        return new Date(dateStr).toLocaleString('fr-FR', {
+          day: '2-digit',
+          month: '2-digit',
+          year: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit'
+        });
+      } catch {
+        return dateStr;
+      }
+    }
+
+    function renderHistory(stagiaire) {
+      const hasDossier = !!stagiaire.dossier_pdf_path;
+      const hasRapport = stagiaire.rapports && stagiaire.rapports.length > 0;
+      const hasAttestation = stagiaire.attestations && stagiaire.attestations.length > 0;
+
+      let rapportInfo = '-';
+      if (hasRapport) {
+        const versions = stagiaire.rapports.map(r => `V${r.version}`).join(', ');
+        const lastDate = stagiaire.rapports[stagiaire.rapports.length - 1]?.date_depot;
+        rapportInfo = `${versions} (dernier: ${formatDate(lastDate)})`;
+      }
+
+      let attestationInfo = '-';
+      if (hasAttestation) {
+        const statuses = stagiaire.attestations.map(a => `${a.statut}`).join(', ');
+        const lastDate = stagiaire.attestations[stagiaire.attestations.length - 1]?.date;
+        attestationInfo = `${statuses} (dernière: ${formatDate(lastDate)})`;
+      }
+
+      return `
+        <div class="history-content">
+          <div class="history-item">
+            <span class="label">📁 Dossier numérique</span>
+            <span class="value">${hasDossier ? '✅ Soumis' : '❌ Non soumis'}</span>
+            <span class="date">${hasDossier ? formatDateTime(stagiaire.dossier_date) : '-'}</span>
+          </div>
+          <div class="history-item">
+            <span class="label">📄 Rapport de stage</span>
+            <span class="value">${hasRapport ? `✅ ${stagiaire.rapports.length} version(s)` : '❌ Aucun'}</span>
+            <span class="date">${rapportInfo}</span>
+          </div>
+          <div class="history-item">
+            <span class="label">👤 Encadrant</span>
+            <span class="value">${stagiaire.encadrant_nom || '❌ Non affecté'}</span>
+            <span class="date">${stagiaire.encadrant_date ? `Depuis ${formatDate(stagiaire.encadrant_date)}` : '-'}</span>
+          </div>
+          <div class="history-item">
+            <span class="label">📜 Attestation</span>
+            <span class="value">${hasAttestation ? `✅ ${stagiaire.attestations.length} demande(s)` : '❌ Aucune'}</span>
+            <span class="date">${attestationInfo}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderStagiairesTable(stagiaires, searchTerm = '', filterEncadrant = '', filterTypeStage = '', filterStatut = '') {
+      const tbody = document.getElementById('stagiairesTableBody');
+      const countSpan = document.getElementById('stagiairesCount');
+
+      let filtered = stagiaires;
+
+      // 🔍 RECHERCHE TEXTUELLE AMÉLIORÉE
+      if (searchTerm) {
+        const normalizeText = (text) => {
+          return (text || '')
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .toLowerCase()
+            .trim();
+        };
+
+        const term = normalizeText(searchTerm);
+        const isSingleLetter = term.length === 1;
+
+        filtered = filtered.filter(s => {
+          const username = normalizeText(s.username);
+          const email = normalizeText(s.email);
+          const prenom = normalizeText(s.prenom);
+          const nom = normalizeText(s.nom);
+          const encadrant = normalizeText(s.encadrant_nom);
+          const departement = normalizeText(s.departement);
+          const fonction = normalizeText(s.fonction);
+          const typeStage = normalizeText(s.type_stage || '');
+          const nomComplet = `${prenom} ${nom}`.trim();
+          const nomCompletInverse = `${nom} ${prenom}`.trim();
+
+          if (isSingleLetter) {
+            return nom.startsWith(term) || 
+                   prenom.startsWith(term) || 
+                   username.startsWith(term) ||
+                   email.startsWith(term);
+          }
+
+          return nom.includes(term) || 
+                 prenom.includes(term) || 
+                 username.includes(term) || 
+                 email.includes(term) ||
+                 encadrant.includes(term) ||
+                 departement.includes(term) ||
+                 fonction.includes(term) ||
+                 typeStage.includes(term) ||
+                 nomComplet.includes(term) ||
+                 nomCompletInverse.includes(term);
+        });
+      }
+
+      // 📌 FILTRE PAR ENCADRANT
+      if (filterEncadrant) {
+        filtered = filtered.filter(s => s.encadrant_nom === filterEncadrant);
+      }
+
+      // 📌 FILTRE PAR TYPE DE STAGE
+      if (filterTypeStage) {
+        filtered = filtered.filter(s => s.type_stage === filterTypeStage);
+      }
+
+      // 📌 FILTRE PAR STATUT
+      if (filterStatut) {
+        switch (filterStatut) {
+          case 'complet':
+            filtered = filtered.filter(s => {
+              const hasDossier = !!s.dossier_pdf_path;
+              const hasRapport = s.rapports && s.rapports.length > 0;
+              const hasEncadrant = !!s.encadrant_nom;
+              const attestationEmise = s.attestations && s.attestations.some(a => a.statut === 'Traitée');
+              return hasDossier && hasRapport && hasEncadrant && attestationEmise;
+            });
+            break;
+          case 'incomplet':
+            filtered = filtered.filter(s => {
+              const hasDossier = !!s.dossier_pdf_path;
+              const hasRapport = s.rapports && s.rapports.length > 0;
+              const hasEncadrant = !!s.encadrant_nom;
+              const attestationEmise = s.attestations && s.attestations.some(a => a.statut === 'Traitée');
+              return !(hasDossier && hasRapport && hasEncadrant && attestationEmise);
+            });
+            break;
+          case 'sans_encadrant':
+            filtered = filtered.filter(s => !s.encadrant_nom);
+            break;
+          case 'sans_rapport':
+            filtered = filtered.filter(s => !s.rapports || s.rapports.length === 0);
+            break;
+          case 'sans_dossier':
+            filtered = filtered.filter(s => !s.dossier_pdf_path);
+            break;
+          case 'attestation_attente':
+            filtered = filtered.filter(s =>
+              s.attestations && s.attestations.some(a => a.statut === 'en attente')
+            );
+            break;
+        }
+      }
+
+      // Affichage du nombre de résultats
+      countSpan.textContent = `${filtered.length} stagiaire${filtered.length > 1 ? 's' : ''}`;
+
+      // Si aucun résultat
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="11" class="text-center admin-muted">
+              <i class="fas fa-search" style="margin-right:8px;"></i>
+              Aucun stagiaire ne correspond à votre recherche.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      // Construction du tableau
+      let html = '';
+      filtered.forEach(s => {
+        const isExpanded = expandedRows.has(s.id);
+        const hasDossier = !!s.dossier_pdf_path;
+        const hasRapport = s.rapports && s.rapports.length > 0;
+        const hasAttestation = s.attestations && s.attestations.length > 0;
+        const hasEncadrant = !!s.encadrant_nom;
+
+        let dossierHtml = hasDossier ?
+          `<a href="/pdfs/${s.dossier_pdf_path}" target="_blank" class="doc-link"><i class="fas fa-file-pdf"></i> Voir</a>` :
+          `<span class="doc-link missing"><i class="fas fa-times"></i> Manquant</span>`;
+
+        let rapportHtml = hasRapport ?
+          s.rapports.map(r =>
+            `<a href="/pdfs/${r.pdf_path}" target="_blank" class="doc-link" style="margin-right:4px;">
+              <i class="fas fa-file-pdf"></i> V${r.version}
+            </a>`
+          ).join('') :
+          `<span class="doc-link missing"><i class="fas fa-times"></i> Aucun</span>`;
+
+       let encadrantHtml = hasEncadrant ?
+  `<a href="javascript:void(0)" class="encadrant-name-link" onclick="openEncadrantDetailModal(${s.encadrant_id})" title="Voir les détails de l'encadrant">
+    <i class="fas fa-chalkboard-teacher" style="font-size:11px;"></i> ${s.encadrant_nom}
+  </a>` :
+  `<span class="status-badge danger"><i class="fas fa-exclamation-circle"></i> Non affecté</span>`;
+
+        let attestationHtml = hasAttestation ?
+          s.attestations.map(a => getAttestationBadge(a.statut)).join(' ') :
+          `<span class="status-badge secondary">-</span>`;
+
+        let attestationPdfHtml = '-';
+        if (hasAttestation) {
+          const emise = s.attestations.find(a => a.statut === 'Traitée');
+          if (emise) {
+            attestationPdfHtml = `<a href="/api/attestation-stage/${emise.id}/pdf" target="_blank" class="doc-link"><i class="fas fa-file-pdf"></i> PDF</a>`;
+          }
+        }
+
+        // Type de stage
+        const typeStageHtml = s.type_stage ? 
+          `<span class="badge bg-info">${s.type_stage}</span>` : 
+          `<span class="badge bg-secondary">Non défini</span>`;
+
+        // ✅ Username cliquable
+        const usernameClickable = s.username ? 
+          `<a href="javascript:void(0)" class="stagiaire-username-link" onclick="openStagiaireModal(${s.id})" title="Voir et modifier le stagiaire">${s.username}</a>` :
+          `<span>${s.username || '-'}</span>`;
+
+        // Nom non cliquable
+        const nomDisplay = s.nom || '-';
+
+        html += `
+          <tr>
+            <td>
+              <button class="expand-btn" data-id="${s.id}" title="Voir l'historique">
+                <i class="fas fa-chevron-${isExpanded ? 'up' : 'down'}"></i>
+              </button>
+            </td>
+            <td><span class="stagiaire-name">${nomDisplay}</span></td>
+            <td><span class="stagiaire-prenom">${s.prenom || '-'}</span></td>
+            <td>${usernameClickable}</td>
+            <td>
+  <a href="mailto:${s.email}" 
+     style="color: #ED1C24; text-decoration: underline; cursor: pointer; font-weight: 600; transition: color 0.2s;"
+     onmouseover="this.style.color='#b5060c'"
+     onmouseout="this.style.color='#ED1C24'"
+     title="Envoyer un email à ${s.email}">
+     <i class="fas fa-envelope" style="font-size: 11px; margin-right: 4px;"></i>
+     ${s.email}
+  </a>
+</td>
+            <td>${s.departement || '-'}</td>
+            <td>${typeStageHtml}</td>
+            <td>${dossierHtml}</td>
+            <td>${rapportHtml}</td>
+            <td>${encadrantHtml}</td>
+            <td>
+              ${attestationHtml}
+              <div style="margin-top:4px;">${attestationPdfHtml}</div>
+            </td>
+          </tr>
+          ${isExpanded ? `
+          <tr class="history-row">
+            <td colspan="11">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                <strong style="font-size:13px;">📋 Historique des documents</strong>
+                <span class="admin-muted" style="font-size:11px;">${s.username}</span>
+              </div>
+              ${renderHistory(s)}
+            </td>
+          </tr>
+          ` : ''}
+        `;
+      });
+
+      tbody.innerHTML = html;
+
+      // Gestion des boutons d'expansion
+      document.querySelectorAll('.expand-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+          const id = parseInt(this.dataset.id);
+          if (expandedRows.has(id)) {
+            expandedRows.delete(id);
+          } else {
+            expandedRows.add(id);
+          }
+          applyFilters();
+        });
+      });
+    }
+
+    function applyFilters() {
+      const searchTerm = document.getElementById('searchStagiaire').value;
+      const filterEncadrant = document.getElementById('filterEncadrant').value;
+      const filterTypeStage = document.getElementById('filterTypeStage').value;
+      const filterStatut = document.getElementById('filterStatut').value;
+      renderStagiairesTable(stagiairesData, searchTerm, filterEncadrant, filterTypeStage, filterStatut);
+    }
+
+    async function loadStagiaires() {
+      try {
+        const response = await apiGet('/api/admin/stagiaires-documents');
+        stagiairesData = response || [];
+
+        const encadrantSelect = document.getElementById('filterEncadrant');
+        const encadrants = [...new Set(stagiairesData.map(s => s.encadrant_nom).filter(Boolean))];
+        encadrantSelect.innerHTML = `<option value="">Tous les encadrants</option>`;
+        encadrants.forEach(e => {
+          encadrantSelect.innerHTML += `<option value="${e}">${e}</option>`;
+        });
+
+        applyFilters();
+      } catch (e) {
+        console.error('Erreur chargement stagiaires:', e);
+        document.getElementById('stagiairesTableBody').innerHTML = `
+          <tr>
+            <td colspan="11" class="text-center admin-error">Erreur: ${e.message}</td>
+          </tr>
+        `;
+      }
+    }
+
+    // =========================================================
+    // MODALE DE CONSULTATION/MODIFICATION STAGIAIRE
+    // =========================================================
+    let lastFocusedAdminTrigger = null;
+    function restoreAdminFocus() {
+      if (lastFocusedAdminTrigger && typeof lastFocusedAdminTrigger.focus === 'function') {
+        try { lastFocusedAdminTrigger.focus(); } catch (e) {}
+        lastFocusedAdminTrigger = null;
+      }
+    }
+
+    let stagiaireModalData = null;
+    let isEditingStagiaire = false;
+
+    function openStagiaireModal(stagiaireId) {
+      lastFocusedAdminTrigger = document.activeElement;
+      const modal = document.getElementById('stagiaireModal');
+      const content = document.getElementById('stagiaireModalContent');
+      modal.style.display = 'flex';
+      isEditingStagiaire = false;
+      
+      const stagiaire = stagiairesData.find(s => s.id === stagiaireId);
+      if (!stagiaire) {
+        content.innerHTML = `<div class="admin-error">Stagiaire non trouvé.</div>`;
+        return;
+      }
+      
+      stagiaireModalData = stagiaire;
+      renderStagiaireModal(stagiaire);
+    }
+
+    function closeStagiaireModal() {
+      document.getElementById('stagiaireModal').style.display = 'none';
+      stagiaireModalData = null;
+      isEditingStagiaire = false;
+      restoreAdminFocus();
+    }
+
+    function closeEncadrantDetailModal() {
+      document.getElementById('encadrantDetailModal').style.display = 'none';
+      encadrantDetailData = null;
+      isEditingEncadrantDetail = false;
+      restoreAdminFocus();
+    }
+
+function renderStagiaireModal(stagiaire, editMode = false) {
+  const content = document.getElementById('stagiaireModalContent');
+  
+  if (!stagiaire) {
+    content.innerHTML = `<div class="admin-error">Données non disponibles.</div>`;
+    return;
+  }
+  
+  let html = '';
+  
+  if (!editMode) {
+    const hasDossier = !!stagiaire.dossier_pdf_path;
+    const hasRapport = stagiaire.rapports && stagiaire.rapports.length > 0;
+    const hasEncadrant = !!stagiaire.encadrant_nom;
+    const attestationEmise = stagiaire.attestations && stagiaire.attestations.some(a => a.statut === 'Traitée');
+    const isComplet = hasDossier && hasRapport && hasEncadrant && attestationEmise;
+    
+    const statusHtml = isComplet ? 
+      `<span class="stagiaire-status complet"><i class="fas fa-check-circle"></i> Complet</span>` :
+      `<span class="stagiaire-status incomplet"><i class="fas fa-exclamation-triangle"></i> Incomplet</span>`;
+
+    html = `
+      <div style="margin-bottom:16px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <strong style="font-size:1.1rem;">${stagiaire.prenom || ''} ${stagiaire.nom || ''}</strong>
+          ${statusHtml}
+        </div>
+        
+        <div class="stagiaire-detail-row">
+          <span class="label"> Username</span>
+          <span class="value"><strong>${stagiaire.username}</strong></span>
+        </div>
+        
+        <div class="stagiaire-detail-row">
+          <span class="label"> Email</span>
+          <span class="value">
+            <a href="mailto:${stagiaire.email}" 
+               style="color: #ED1C24; text-decoration: underline; cursor: pointer; font-weight: 600; transition: color 0.2s;"
+               onmouseover="this.style.color='#b5060c'"
+               onmouseout="this.style.color='#ED1C24'"
+               title="Envoyer un email à ${stagiaire.email}">
+              <i class="fas fa-envelope" style="font-size: 12px; margin-right: 4px;"></i>
+              ${stagiaire.email}
+            </a>
+          </span>
+        </div>
+        
+        <div class="stagiaire-detail-row">
+          <span class="label"> Département</span>
+          <span class="value">${stagiaire.departement || 'Non défini'}</span>
+        </div>
+        
+        <div class="stagiaire-detail-row">
+          <span class="label"> Type de stage</span>
+          <span class="value">${stagiaire.type_stage || 'Non défini'}</span>
+        </div>
+        
+        <div class="stagiaire-detail-row">
+          <span class="label"> Encadrant</span>
+          <span class="value">${stagiaire.encadrant_nom || 'Non affecté'}</span>
+        </div>
+        
+        <div class="stagiaire-detail-row">
+          <span class="label"> Dossier numérique</span>
+          <span class="value">${stagiaire.dossier_pdf_url ? `<a href="${stagiaire.dossier_pdf_url}" target="_blank" class="doc-link"><i class="fas fa-file-pdf"></i> Voir le dossier</a>` : 'Non déposé'}</span>
+        </div>
+        
+        <div class="stagiaire-detail-row">
+          <span class="label">Rapports</span>
+          <span class="value">${stagiaire.rapports && stagiaire.rapports.length > 0 ? `${stagiaire.rapports.length} rapport(s) déposé(s)` : 'Aucun rapport'}</span>
+        </div>
+        
+        <div class="stagiaire-detail-row">
+          <span class="label"> Attestations</span>
+          <span class="value">${stagiaire.attestations && stagiaire.attestations.length > 0 ? `${stagiaire.attestations.length} demande(s)` : 'Aucune demande'}</span>
+        </div>
+      </div>
+      
+      <div class="stagiaire-detail-actions">
+        <button class="btn btn-primary" onclick="toggleStagiaireEdit()">
+          <i class="fas fa-edit"></i> Modifier
+        </button>
+        <button class="btn btn-danger" onclick="deleteStagiaireFromModal(${stagiaire.id})">
+          <i class="fas fa-trash"></i> Supprimer
+        </button>
+        <button class="btn btn-secondary" onclick="closeStagiaireModal()">
+          <i class="fas fa-times"></i> Fermer
+        </button>
+      </div>
+    `;
+  } else {
+        const deptOptions = [
+          'Télécommunication', 'Cybersécurité', 'Finance', 'Marketing', 'Vente',
+          'RH', 'IT', 'Cloud', 'Développement', 'Business intelligence', 'DATA'
+        ];
+        
+        html = `
+          <div style="margin-bottom:16px;">
+            <div class="stagiaire-edit-fields">
+              <h4 style="margin-top:0;margin-bottom:12px;">✏️ Modifier le stagiaire</h4>
+              
+              <div class="form-group">
+                <label for="editStagiairePrenom">Prénom</label>
+                <input id="editStagiairePrenom" class="form-control" value="${stagiaire.prenom || ''}" placeholder="Prénom" />
+              </div>
+              
+              <div class="form-group">
+                <label for="editStagiaireNom">Nom</label>
+                <input id="editStagiaireNom" class="form-control" value="${stagiaire.nom || ''}" placeholder="Nom" />
+              </div>
+              
+              <div class="form-group">
+                <label for="editStagiaireUsername">Nom d'utilisateur</label>
+                <input id="editStagiaireUsername" class="form-control" value="${stagiaire.username}" placeholder="Username" />
+              </div>
+              
+              <div class="form-group">
+                <label for="editStagiaireEmail">Email</label>
+                <input id="editStagiaireEmail" type="email" class="form-control" value="${stagiaire.email}" placeholder="Email" />
+              </div>
+              
+              <div class="form-group">
+                <label for="editStagiaireDepartement">Département</label>
+                <select id="editStagiaireDepartement" class="form-control">
+                  <option value="">Sélectionner un département</option>
+                  ${deptOptions.map(dep => 
+                    `<option value="${dep}" ${stagiaire.departement === dep ? 'selected' : ''}>${dep}</option>`
+                  ).join('')}
+                </select>
+              </div>
+              
+              <div class="form-group">
+                <label for="editStagiaireTypeStage">Type de stage</label>
+                <select id="editStagiaireTypeStage" class="form-control">
+                  <option value="">Sélectionner un type de stage</option>
+                  <option value="Stage été" ${stagiaire.type_stage === 'Stage été' ? 'selected' : ''}>Stage été</option>
+                  <option value="Stage technicien" ${stagiaire.type_stage === 'Stage technicien' ? 'selected' : ''}>Stage technicien</option>
+                  <option value="Stage PFE" ${stagiaire.type_stage === 'Stage PFE' ? 'selected' : ''}>Stage PFE</option>
+                </select>
+              </div>
+              
+              <div class="form-group">
+                <label for="editStagiairePassword">Nouveau mot de passe <span style="font-size:11px;color:var(--text-muted);">(optionnel)</span></label>
+                <input id="editStagiairePassword" type="password" class="form-control" placeholder="Laisser vide pour ne pas changer" />
+              </div>
+              
+              <div id="editStagiaireMsg" class="admin-muted" style="margin-top:8px;"></div>
+            </div>
+          </div>
+          
+          <div class="stagiaire-detail-actions">
+            <button class="btn btn-danger" onclick="saveStagiaireEdit(${stagiaire.id})">
+              <i class="fas fa-save"></i> Enregistrer
+            </button>
+            <button class="btn btn-secondary" onclick="toggleStagiaireEdit()">
+              <i class="fas fa-times"></i> Annuler
+            </button>
+          </div>
+        `;
+      }
+      
+      content.innerHTML = html;
+    }
+
+    function toggleStagiaireEdit() {
+      isEditingStagiaire = !isEditingStagiaire;
+      renderStagiaireModal(stagiaireModalData, isEditingStagiaire);
+    }
+
+    async function saveStagiaireEdit(stagiaireId) {
+      const msg = document.getElementById('editStagiaireMsg');
+      msg.textContent = '';
+      msg.className = 'admin-muted';
+      
+      const prenom = document.getElementById('editStagiairePrenom').value.trim();
+      const nom = document.getElementById('editStagiaireNom').value.trim();
+      const username = document.getElementById('editStagiaireUsername').value.trim();
+      const email = document.getElementById('editStagiaireEmail').value.trim();
+      const departement = document.getElementById('editStagiaireDepartement').value;
+      const type_stage = document.getElementById('editStagiaireTypeStage').value;
+      const password = document.getElementById('editStagiairePassword').value;
+      
+      if (!prenom || !nom || !username || !email) {
+        msg.innerHTML = '<span class="admin-error">Veuillez remplir tous les champs obligatoires.</span>';
+        toast('Veuillez remplir tous les champs obligatoires.', 'error');
+        return;
+      }
+      
+      if (!email.includes('@') || !email.includes('.')) {
+        msg.innerHTML = '<span class="admin-error">Email invalide.</span>';
+        toast('Email invalide.', 'error');
+        return;
+      }
+      
+      const payload = {
+        username: username,
+        prenom: prenom,
+        nom: nom,
+        email: email.toLowerCase(),
+        departement: departement,
+        fonction: 'Stagiaire'
+      };
+      
+      if (type_stage) {
+        payload.type_stage = type_stage;
+      }
+      
+      if (password && password.length >= 6) {
+        payload.password = password;
+      } else if (password && password.length < 6) {
+        msg.innerHTML = '<span class="admin-error">Mot de passe trop court (min 6).</span>';
+        toast('Mot de passe trop court (min 6).', 'error');
+        return;
+      }
+      
+      try {
+        await apiJson('PUT', `/api/users/${stagiaireId}`, payload);
+        msg.innerHTML = `<span class="admin-ok">✅ Stagiaire modifié avec succès !</span>`;
+        toast('Stagiaire modifié avec succès.', 'success');
+        
+        await loadStagiaires();
+        await loadUsersAdmin();
+        
+        const updatedStagiaire = stagiairesData.find(s => s.id === stagiaireId);
+        if (updatedStagiaire) {
+          stagiaireModalData = updatedStagiaire;
+          isEditingStagiaire = false;
+          renderStagiaireModal(updatedStagiaire, false);
+        }
+      } catch (e) {
+        msg.innerHTML = `<span class="admin-error">❌ Erreur: ${e.message}</span>`;
+        toast(e.message, 'error');
+      }
+    }
+
+    async function deleteStagiaireFromModal(stagiaireId) {
+      const stagiaire = stagiairesData.find(s => s.id === stagiaireId);
+      const label = stagiaire ? `${stagiaire.prenom || ''} ${stagiaire.nom || ''} (${stagiaire.username})` : `ID ${stagiaireId}`;
+      
+      if (!confirm(`Supprimer définitivement le stagiaire ${label} ?\n\nCette action est irréversible.`)) {
+        return;
+      }
+      
+      try {
+        await apiJson('DELETE', `/api/users/${stagiaireId}`);
+        toast('Stagiaire supprimé avec succès.', 'success');
+        closeStagiaireModal();
+        await loadStagiaires();
+        await loadUsersAdmin();
+      } catch (e) {
+        toast(e.message, 'error');
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      const modal = document.getElementById('stagiaireModal');
+      if (modal) {
+        modal.addEventListener('click', function(e) {
+          if (e.target === this) {
+            closeStagiaireModal();
+          }
+        });
+      }
+      
+      const userModal = document.getElementById('userDetailModal');
+      if (userModal) {
+        userModal.addEventListener('click', function(e) {
+          if (e.target === this) {
+            closeUserDetailModal();
+          }
+        });
+      }
+
+      const encadrantModal = document.getElementById('encadrantDetailModal');
+      if (encadrantModal) {
+        encadrantModal.addEventListener('click', function(e) {
+          if (e.target === this) {
+            closeEncadrantDetailModal();
+          }
+        });
+      }
+    });
+
+    // =========================================================
+    // MODALE DE DÉTAILS UTILISATEUR (clique sur username)
+    // =========================================================
+    let userDetailData = null;
+    let isEditingUserDetail = false;
+
+    function openUserDetailModal(userId) {
+      lastFocusedAdminTrigger = document.activeElement;
+      const modal = document.getElementById('userDetailModal');
+      const content = document.getElementById('userDetailModalContent');
+      modal.style.display = 'flex';
+      isEditingUserDetail = false;
+      
+      const user = allUsersData.find(u => u.id === userId);
+      if (!user) {
+        content.innerHTML = `<div class="admin-error">Utilisateur non trouvé.</div>`;
+        return;
+      }
+      
+      userDetailData = user;
+      renderUserDetailModal(user);
+    }
+
+    function closeUserDetailModal() {
+      document.getElementById('userDetailModal').style.display = 'none';
+      userDetailData = null;
+      isEditingUserDetail = false;
+      restoreAdminFocus();
+    }
+
+    function renderUserDetailModal(user, editMode = false) {
+      const content = document.getElementById('userDetailModalContent');
+      
+      if (!user) {
+        content.innerHTML = `<div class="admin-error">Données non disponibles.</div>`;
+        return;
+      }
+      
+      let html = '';
+      
+      if (!editMode) {
+        const roleClass = user.role === 'admin' ? 'admin' : 
+                         user.role === 'RH' ? 'rh' : 
+                         user.role === 'encadrant' ? 'encadrant' : 
+                         user.role === 'stagiaire' ? 'stagiaire' : 'employe';
+        const roleLabel = user.role === 'employé' ? 'Employé' : 
+                         user.role.charAt(0).toUpperCase() + user.role.slice(1);
+        
+        const isActive = true;
+        const statusHtml = isActive ? 
+          `<span class="user-status-badge active"><i class="fas fa-circle"></i> Actif</span>` :
+          `<span class="user-status-badge inactive"><i class="fas fa-circle"></i> Inactif</span>`;
+
+        html = `
+          <div style="margin-bottom:16px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
+              <strong style="font-size:1.1rem;">${user.prenom || ''} ${user.nom || ''}</strong>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                <span class="user-role-badge ${roleClass}">${roleLabel}</span>
+                ${statusHtml}
+              </div>
+            </div>
+            
+            <div class="user-detail-row">
+              <span class="label"> Username</span>
+              <span class="value"><strong>${user.username}</strong></span>
+            </div>
+      <div class="user-detail-row">
+  <span class="label">📧 Email</span>
+  <span class="value">
+    <a href="mailto:${user.email}" 
+       style="color: #ED1C24; text-decoration: underline; cursor: pointer; font-weight: 600;">
+      <i class="fas fa-envelope" style="font-size: 12px; margin-right: 4px;"></i>
+      ${user.email}
+    </a>
+  </span>
+</div>
+            <div class="user-detail-row">
+              <span class="label"> Prénom</span>
+              <span class="value">${user.prenom || '-'}</span>
+            </div>
+            <div class="user-detail-row">
+              <span class="label"> Nom</span>
+              <span class="value">${user.nom || '-'}</span>
+            </div>
+            <div class="user-detail-row">
+              <span class="label">🪪 CIN</span>
+              <span class="value">${user.cin || '-'}</span>
+            </div>
+            <div class="user-detail-row">
+              <span class="label">📞 Téléphone</span>
+              <span class="value">${user.phone || '-'}</span>
+            </div>
+            <div class="user-detail-row">
+              <span class="label">📍 Adresse</span>
+              <span class="value">${user.adresse || '-'}</span>
+            </div>
+            <div class="user-detail-row">
+              <span class="label"> Département</span>
+              <span class="value">${user.departement || '-'}</span>
+            </div>
+            <div class="user-detail-row">
+              <span class="label"> Fonction</span>
+              <span class="value">${user.fonction || '-'}</span>
+            </div>
+            <div class="user-detail-row">
+              <span class="label"> ID</span>
+              <span class="value">${user.id}</span>
+            </div>
+          </div>
+          
+          <div class="user-detail-actions">
+            <button class="btn btn-primary" onclick="toggleUserDetailEdit()">
+              <i class="fas fa-edit"></i> Modifier
+            </button>
+            <button class="btn btn-danger" onclick="deleteUserFromDetailModal(${user.id})">
+              <i class="fas fa-trash"></i> Supprimer
+            </button>
+            <button class="btn btn-secondary" onclick="closeUserDetailModal()">
+              <i class="fas fa-times"></i> Fermer
+            </button>
+          </div>
+        `;
+      } else {
+        const deptOptions = [
+          'Télécommunication', 'Cybersécurité', 'Finance', 'Marketing', 'Vente',
+          'RH', 'IT', 'Cloud', 'Développement', 'Business intelligence', 'DATA'
+        ];
+        const fonctionOptions = [
+          'Ingénieur', 'Technicien', 'Chef de projet', 'Consultant', 
+          'Chef département', 'Manager', 'Développeur', 'Analyste', 
+          'Architecte', 'Responsable','stagiaire',
+        ];
+        const roleOptions = ['stagiaire', 'encadrant', 'employé', 'RH', 'admin'];
+        
+        const isLocked = (user.role === 'admin' || user.role === 'RH');
+        
+        html = `
+          <div style="margin-bottom:16px;">
+            <div class="user-edit-fields">
+              <h4 style="margin-top:0;margin-bottom:12px;">✏️ Modifier l'utilisateur</h4>
+              
+              <div class="form-group">
+                <label for="editUserDetailPrenom">Prénom <span class="required-star">*</span></label>
+                <input id="editUserDetailPrenom" class="form-control" value="${user.prenom || ''}" placeholder="Prénom" />
+              </div>
+              
+              <div class="form-group">
+                <label for="editUserDetailNom">Nom <span class="required-star">*</span></label>
+                <input id="editUserDetailNom" class="form-control" value="${user.nom || ''}" placeholder="Nom" />
+              </div>
+              
+              <div class="form-group">
+                <label for="editUserDetailUsername">Nom d'utilisateur <span class="required-star">*</span></label>
+                <input id="editUserDetailUsername" class="form-control" value="${user.username}" placeholder="Username" />
+              </div>
+              
+              <div class="form-group">
+                <label for="editUserDetailEmail">Email <span class="required-star">*</span></label>
+                <input id="editUserDetailEmail" type="email" class="form-control" value="${user.email}" placeholder="Email" />
+              </div>
+              
+              <div class="form-group">
+                <label for="editUserDetailCin">CIN</label>
+                <input id="editUserDetailCin" class="form-control" value="${user.cin || ''}" placeholder="07123456" maxlength="10" />
+              </div>
+              
+              <div class="form-group">
+                <label for="editUserDetailPhone">Numéro de Téléphone</label>
+                <input id="editUserDetailPhone" class="form-control" value="${user.phone || ''}" placeholder="+216 98 123 456" />
+              </div>
+              
+              <div class="form-group">
+                <label for="editUserDetailAdresse">Adresse</label>
+                <input id="editUserDetailAdresse" class="form-control" value="${user.adresse || ''}" placeholder="Adresse complète" />
+              </div>
+              
+              <div class="form-group">
+                <label for="editUserDetailRole">Rôle</label>
+                <select id="editUserDetailRole" class="form-control" ${isLocked ? 'disabled' : ''}>
+                  ${roleOptions.map(r => 
+                    `<option value="${r}" ${user.role === r ? 'selected' : ''}>${r.charAt(0).toUpperCase() + r.slice(1)}</option>`
+                  ).join('')}
+                </select>
+                ${isLocked ? '<small style="color:var(--danger-color);">🔒 Rôle protégé pour les admins et RH</small>' : ''}
+              </div>
+              
+              <div class="form-group">
+                <label for="editUserDetailDepartement">Département</label>
+                <select id="editUserDetailDepartement" class="form-control">
+                  <option value="">Sélectionner un département</option>
+                  ${deptOptions.map(dep => 
+                    `<option value="${dep}" ${user.departement === dep ? 'selected' : ''}>${dep}</option>`
+                  ).join('')}
+                </select>
+              </div>
+              
+              <div class="form-group">
+                <label for="editUserDetailFonction">Fonction</label>
+                <select id="editUserDetailFonction" class="form-control">
+                  <option value="">Sélectionner une fonction</option>
+                  ${fonctionOptions.map(f => 
+                    `<option value="${f}" ${user.fonction === f ? 'selected' : ''}>${f}</option>`
+                  ).join('')}
+                </select>
+              </div>
+              
+              <div class="form-group">
+                <label for="editUserDetailPassword">Nouveau mot de passe <span style="font-size:11px;color:var(--text-muted);">(optionnel)</span></label>
+                <input id="editUserDetailPassword" type="password" class="form-control" placeholder="Laisser vide pour ne pas changer" />
+              </div>
+              
+              <div id="editUserDetailMsg" class="admin-muted" style="margin-top:8px;"></div>
+            </div>
+          </div>
+          
+          <div class="user-detail-actions">
+            <button class="btn btn-danger" onclick="saveUserDetailEdit(${user.id})">
+              <i class="fas fa-save"></i> Enregistrer
+            </button>
+            <button class="btn btn-secondary" onclick="toggleUserDetailEdit()">
+              <i class="fas fa-times"></i> Annuler
+            </button>
+          </div>
+        `;
+      }
+      
+      content.innerHTML = html;
+    }
+
+    function toggleUserDetailEdit() {
+      isEditingUserDetail = !isEditingUserDetail;
+      renderUserDetailModal(userDetailData, isEditingUserDetail);
+    }
+
+    async function saveUserDetailEdit(userId) {
+      const msg = document.getElementById('editUserDetailMsg');
+      msg.textContent = '';
+      msg.className = 'admin-muted';
+
+      
+      const prenom = document.getElementById('editUserDetailPrenom').value.trim();
+      const nom = document.getElementById('editUserDetailNom').value.trim();
+      const username = document.getElementById('editUserDetailUsername').value.trim();
+      const email = document.getElementById('editUserDetailEmail').value.trim();
+      const cin = document.getElementById('editUserDetailCin').value.trim();
+      const phone = document.getElementById('editUserDetailPhone').value.trim();
+      const adresse = document.getElementById('editUserDetailAdresse').value.trim();
+      const role = document.getElementById('editUserDetailRole').value;
+      const departement = document.getElementById('editUserDetailDepartement').value;
+      const fonction = document.getElementById('editUserDetailFonction').value;
+      const password = document.getElementById('editUserDetailPassword').value;
+      
+      if (!prenom || !nom || !username || !email) {
+        msg.innerHTML = '<span class="admin-error">Veuillez remplir tous les champs obligatoires.</span>';
+        toast('Veuillez remplir tous les champs obligatoires.', 'error');
+        return;
+      }
+      
+      if (!email.includes('@') || !email.includes('.')) {
+        msg.innerHTML = '<span class="admin-error">Email invalide.</span>';
+        toast('Email invalide.', 'error');
+        return;
+      }
+      
+      try {
+        const users = await apiGet('/api/admin/users');
+        const existingUser = users.find(u => u.username.toLowerCase() === username.toLowerCase() && u.id != userId);
+        if (existingUser) {
+          msg.innerHTML = '<span class="admin-error">Ce nom d\'utilisateur est déjà pris.</span>';
+          toast('Ce nom d\'utilisateur est déjà pris.', 'error');
+          return;
+        }
+      } catch (e) {
+        // Ignorer
+      }
+      
+      const originalRole = userDetailData.role;
+      if ((originalRole === 'admin' || originalRole === 'RH') && role !== originalRole) {
+        msg.innerHTML = '<span class="admin-error">❌ Modification du rôle d\'un admin ou RH interdite.</span>';
+        toast('Modification du rôle d\'un admin ou RH interdite.', 'error');
+        return;
+      }
+      
+      const payload = {
+        username: username,
+        prenom: prenom,
+        nom: nom,
+        email: email.toLowerCase(),
+        cin: cin,
+        phone: phone,
+        adresse: adresse
+      };
+
+      
+      if (role && (originalRole !== 'admin' && originalRole !== 'RH')) {
+        payload.role = role;
+      }
+      
+      if (departement) {
+        payload.departement = departement;
+      }
+      
+      if (fonction) {
+        payload.fonction = fonction;
+      }
+      
+      if (password && password.length >= 6) {
+        payload.password = password;
+      } else if (password && password.length < 6) {
+        msg.innerHTML = '<span class="admin-error">Mot de passe trop court (min 6).</span>';
+        toast('Mot de passe trop court (min 6).', 'error');
+        return;
+      }
+      
+      try {
+        await apiJson('PUT', `/api/users/${userId}`, payload);
+        msg.innerHTML = `<span class="admin-ok">✅ Utilisateur modifié avec succès !</span>`;
+        toast('Utilisateur modifié avec succès.', 'success');
+        closeUserDetailModal();
+        await loadUsersAdmin();
+        await loadStagiaires();
+        
+        const updatedUser = allUsersData.find(u => u.id === userId);
+        if (updatedUser) {
+          userDetailData = updatedUser;
+          isEditingUserDetail = false;
+          renderUserDetailModal(updatedUser, false);
+        }
+      } catch (e) {
+        msg.innerHTML = `<span class="admin-error">❌ Erreur: ${e.message}</span>`;
+        toast(e.message, 'error');
+      }
+    }
+
+    async function deleteUserFromDetailModal(userId) {
+      const user = allUsersData.find(u => u.id === userId);
+      const label = user ? `${user.prenom || ''} ${user.nom || ''} (${user.username})` : `ID ${userId}`;
+      
+      if (!confirm(`Supprimer définitivement l'utilisateur ${label} ?\n\nCette action est irréversible.`)) {
+        return;
+      }
+      
+      try {
+        await apiJson('DELETE', `/api/users/${userId}`);
+        toast('Utilisateur supprimé avec succès.', 'success');
+        closeUserDetailModal();
+        await loadUsersAdmin();
+        await loadStagiaires();
+      } catch (e) {
+        toast(e.message, 'error');
+      }
+    }
+
+    // =========================================================
+    // MODALE DE DÉTAILS ENCADRANT (RH)
+    // =========================================================
+    let encadrantDetailData = null;
+    let isEditingEncadrantDetail = false;
+
+    function openEncadrantDetailModal(encadrantId) {
+      lastFocusedAdminTrigger = document.activeElement;
+      const modal = document.getElementById('encadrantDetailModal');
+      const content = document.getElementById('encadrantDetailModalContent');
+      modal.style.display = 'flex';
+      isEditingEncadrantDetail = false;
+  
+  // Récupérer l'encadrant
+  const encadrant = allUsersData.find(u => u.id === encadrantId && u.role === 'encadrant');
+  if (!encadrant) {
+    content.innerHTML = `<div class="admin-error">Encadrant non trouvé.</div>`;
+    return;
+  }
+  
+  // ✅ Récupérer les stagiaires AFFECTÉS à cet encadrant
+  const stagiaires = allUsersData.filter(u => 
+    u.role === 'stagiaire' && u.encadrant_id === encadrantId
+  );
+  
+  // ✅ Log pour déboguer
+  console.log(`[DEBUG] Encadrant ${encadrant.username} (ID: ${encadrantId}) a ${stagiaires.length} stagiaires`);
+  console.log('[DEBUG] Stagiaires:', stagiaires);
+  
+  encadrantDetailData = {
+    ...encadrant,
+    stagiaires: stagiaires || []
+  };
+  renderEncadrantDetailModal(encadrantDetailData);
+}
+
+  function renderEncadrantDetailModal(encadrant, editMode = false) {
+  const content = document.getElementById('encadrantDetailModalContent');
+  
+  if (!encadrant) {
+    content.innerHTML = `<div class="admin-error">Données non disponibles.</div>`;
+    return;
+  }
+  
+  const stagiaires = Array.isArray(encadrant.stagiaires) ? encadrant.stagiaires : [];
+  const stagiaireCount = stagiaires.length;
+  const isComplet = stagiaireCount >= 5;
+  
+  let html = '';
+  
+  if (!editMode) {
+    const roleClass = 'encadrant';
+    const roleLabel = 'Encadrant';
+    
+    html = `
+      <div style="margin-bottom:16px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
+          <strong style="font-size:1.1rem;">${encadrant.prenom || ''} ${encadrant.nom || ''}</strong>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <span class="user-role-badge ${roleClass}">${roleLabel}</span>
+            <span class="user-status-badge active"><i class="fas fa-circle"></i> Actif</span>
+          </div>
+        </div>
+        
+        <div class="user-detail-row">
+          <span class="label"> Username</span>
+          <span class="value"><strong>${encadrant.username}</strong></span>
+        </div>
+        
+        <div class="user-detail-row">
+          <span class="label"> Email</span>
+          <span class="value">
+            <a href="mailto:${encadrant.email}" 
+               style="color: #ED1C24; text-decoration: underline; cursor: pointer; font-weight: 600; transition: color 0.2s;"
+               onmouseover="this.style.color='#b5060c'"
+               onmouseout="this.style.color='#ED1C24'"
+               title="Envoyer un email à ${encadrant.email}">
+              <i class="fas fa-envelope" style="font-size: 12px; margin-right: 4px;"></i>
+              ${encadrant.email}
+            </a>
+          </span>
+        </div>
+        
+        <div class="user-detail-row">
+          <span class="label"> Prénom</span>
+          <span class="value">${encadrant.prenom || '-'}</span>
+        </div>
+        
+        <div class="user-detail-row">
+          <span class="label"> Nom</span>
+          <span class="value">${encadrant.nom || '-'}</span>
+        </div>
+        
+        <div class="user-detail-row">
+          <span class="label"> Département</span>
+          <span class="value">${encadrant.departement || '-'}</span>
+        </div>
+        
+        <div class="user-detail-row">
+          <span class="label"> Fonction</span>
+          <span class="value"><strong>${encadrant.fonction || '-'}</strong></span>
+        </div>
+        
+        <div class="user-detail-row">
+          <span class="label"> Stagiaires</span>
+          <span class="value">
+            <span class="stagiaire-count-badge ${isComplet ? 'complet' : (stagiaireCount > 0 ? 'partiel' : 'vide')}">
+              ${stagiaireCount} / 5
+            </span>
+            ${isComplet ? ' <span style="color:var(--danger-color);font-weight:700;font-size:12px;">🔒 Complet</span>' : ''}
+          </span>
+        </div>
+        
+        <!-- ✅ SECTION MODIFIÉE : UNIQUEMENT LES EMAILS -->
+        <div class="user-detail-row">
+          <span class="label"> Liste stagiaires</span>
+          <span class="value">
+            ${stagiaireCount > 0 ? 
+              `<div style="display:flex;flex-direction:column;gap:4px;margin-top:4px;">` +
+              stagiaires.map(s => `
+                <div style="display:flex;align-items:center;padding:4px 8px;background:#f8f9fa;border-radius:4px;border:1px solid #e9ecef;">
+                  <a href="mailto:${s.email}" 
+                     style="color: #ED1C24; text-decoration: underline; cursor: pointer; font-weight: 600; font-size:13px;"
+                     title="Envoyer un email à ${s.email}">
+                    <i class="fas fa-envelope" style="font-size:11px;margin-right:4px;"></i>
+                    ${s.email}
+                  </a>
+                </div>
+              `).join('') +
+              `</div>` :
+              '<span class="text-muted" style="font-style:italic;">Aucun stagiaire affecté</span>'
+            }
+          </span>
+        </div>
+        <!-- FIN SECTION MODIFIÉE -->
+        
+        <div class="user-detail-row">
+          <span class="label"> ID</span>
+          <span class="value">${encadrant.id}</span>
+        </div>
+      </div>
+      
+      <div class="user-detail-actions">
+        <button class="btn btn-primary" onclick="toggleEncadrantDetailEdit()">
+          <i class="fas fa-edit"></i> Modifier
+        </button>
+        <button class="btn btn-danger" onclick="deleteEncadrantFromDetailModal(${encadrant.id})">
+          <i class="fas fa-trash"></i> Supprimer
+        </button>
+        <button class="btn btn-secondary" onclick="closeEncadrantDetailModal()">
+          <i class="fas fa-times"></i> Fermer
+        </button>
+      </div>
+    `;
+  } else {
+        const deptOptions = [
+          'Télécommunication', 'Cybersécurité', 'Finance', 'Marketing', 'Vente',
+          'RH', 'IT', 'Cloud', 'Développement', 'Business intelligence', 'DATA'
+        ];
+        
+        html = `
+          <div style="margin-bottom:16px;">
+            <div class="user-edit-fields">
+              <h4 style="margin-top:0;margin-bottom:12px;">✏️ Modifier l'encadrant</h4>
+              
+              <div style="background:#fef3c7;padding:8px 12px;border-radius:6px;margin-bottom:12px;border:1px solid #fde68a;">
+                <span style="color:#b45309;font-weight:600;">⚠️ La fonction est verrouillée et ne peut pas être modifiée.</span>
+              </div>
+              
+              <div class="form-group">
+                <label for="editEncadrantPrenom">Prénom <span class="required-star">*</span></label>
+                <input id="editEncadrantPrenom" class="form-control" value="${encadrant.prenom || ''}" placeholder="Prénom" />
+              </div>
+              
+              <div class="form-group">
+                <label for="editEncadrantNom">Nom <span class="required-star">*</span></label>
+                <input id="editEncadrantNom" class="form-control" value="${encadrant.nom || ''}" placeholder="Nom" />
+              </div>
+              
+              <div class="form-group">
+                <label for="editEncadrantUsername">Nom d'utilisateur <span class="required-star">*</span></label>
+                <input id="editEncadrantUsername" class="form-control" value="${encadrant.username}" placeholder="Username" />
+              </div>
+              
+              <div class="form-group">
+                <label for="editEncadrantEmail">Email <span class="required-star">*</span></label>
+                <input id="editEncadrantEmail" type="email" class="form-control" value="${encadrant.email}" placeholder="Email" />
+              </div>
+              
+              <div class="form-group">
+                <label for="editEncadrantDepartement">Département <span class="required-star">*</span></label>
+                <select id="editEncadrantDepartement" class="form-control" required>
+                  <option value="">Sélectionner un département</option>
+                  ${deptOptions.map(dep => 
+                    `<option value="${dep}" ${encadrant.departement === dep ? 'selected' : ''}>${dep}</option>`
+                  ).join('')}
+                </select>
+              </div>
+              
+              <div class="form-group">
+                <label for="editEncadrantFonction">Fonction (verrouillée)</label>
+                <input id="editEncadrantFonction" class="form-control" value="${encadrant.fonction || ''}" disabled style="background:#f0f0f0;cursor:not-allowed;" />
+                <small style="color:var(--text-muted);">La fonction ne peut pas être modifiée</small>
+              </div>
+              
+              <div class="form-group">
+                <label for="editEncadrantPassword">Nouveau mot de passe <span style="font-size:11px;color:var(--text-muted);">(optionnel)</span></label>
+                <input id="editEncadrantPassword" type="password" class="form-control" placeholder="Laisser vide pour ne pas changer" />
+              </div>
+              
+              <div id="editEncadrantMsg" class="admin-muted" style="margin-top:8px;"></div>
+            </div>
+          </div>
+          
+          <div class="user-detail-actions">
+            <button class="btn btn-danger" onclick="saveEncadrantDetailEdit(${encadrant.id})">
+              <i class="fas fa-save"></i> Enregistrer
+            </button>
+            <button class="btn btn-secondary" onclick="toggleEncadrantDetailEdit()">
+              <i class="fas fa-times"></i> Annuler
+            </button>
+          </div>
+        `;
+      }
+      
+      content.innerHTML = html;
+    }
+
+    function toggleEncadrantDetailEdit() {
+      isEditingEncadrantDetail = !isEditingEncadrantDetail;
+      renderEncadrantDetailModal(encadrantDetailData, isEditingEncadrantDetail);
+    }
+
+    async function saveEncadrantDetailEdit(encadrantId) {
+      const msg = document.getElementById('editEncadrantMsg');
+      msg.textContent = '';
+      msg.className = 'admin-muted';
+      
+      const prenom = document.getElementById('editEncadrantPrenom').value.trim();
+      const nom = document.getElementById('editEncadrantNom').value.trim();
+      const username = document.getElementById('editEncadrantUsername').value.trim();
+      const email = document.getElementById('editEncadrantEmail').value.trim();
+      const departement = document.getElementById('editEncadrantDepartement').value;
+      const password = document.getElementById('editEncadrantPassword').value;
+      
+      if (!prenom || !nom || !username || !email) {
+        msg.innerHTML = '<span class="admin-error">Veuillez remplir tous les champs obligatoires.</span>';
+        toast('Veuillez remplir tous les champs obligatoires.', 'error');
+        return;
+      }
+      
+      if (!email.includes('@') || !email.includes('.')) {
+        msg.innerHTML = '<span class="admin-error">Email invalide.</span>';
+        toast('Email invalide.', 'error');
+        return;
+      }
+      
+      try {
+        const users = await apiGet('/api/admin/users');
+        const existingUser = users.find(u => u.username.toLowerCase() === username.toLowerCase() && u.id != encadrantId);
+        if (existingUser) {
+          msg.innerHTML = '<span class="admin-error">Ce nom d\'utilisateur est déjà pris.</span>';
+          toast('Ce nom d\'utilisateur est déjà pris.', 'error');
+          return;
+        }
+      } catch (e) {
+        // Ignorer
+      }
+      
+      // La fonction est verrouillée - on conserve l'originale
+      const originalFonction = encadrantDetailData.fonction || '';
+      
+      const payload = {
+        username: username,
+        prenom: prenom,
+        nom: nom,
+        email: email.toLowerCase(),
+        departement: departement,
+        fonction: originalFonction  // La fonction ne change jamais
+      };
+      
+      if (password && password.length >= 6) {
+        payload.password = password;
+      } else if (password && password.length < 6) {
+        msg.innerHTML = '<span class="admin-error">Mot de passe trop court (min 6).</span>';
+        toast('Mot de passe trop court (min 6).', 'error');
+        return;
+      }
+      
+      try {
+        await apiJson('PUT', `/api/users/${encadrantId}`, payload);
+        msg.innerHTML = `<span class="admin-ok">✅ Encadrant modifié avec succès !</span>`;
+        toast('Encadrant modifié avec succès.', 'success');
+        
+        await loadUsersAdmin();
+        await loadStagiaires();
+        
+        // Mettre à jour la modale
+        const updatedUser = allUsersData.find(u => u.id === encadrantId);
+        if (updatedUser) {
+          const stagiaires = allUsersData.filter(u => u.role === 'stagiaire' && u.encadrant_id === encadrantId);
+          encadrantDetailData = {
+            ...updatedUser,
+            stagiaires: stagiaires || []
+          };
+          isEditingEncadrantDetail = false;
+          renderEncadrantDetailModal(encadrantDetailData, false);
+        }
+      } catch (e) {
+        msg.innerHTML = `<span class="admin-error">❌ Erreur: ${e.message}</span>`;
+        toast(e.message, 'error');
+      }
+    }
+
+    async function deleteEncadrantFromDetailModal(encadrantId) {
+      const encadrant = allUsersData.find(u => u.id === encadrantId);
+      const label = encadrant ? `${encadrant.prenom || ''} ${encadrant.nom || ''} (${encadrant.username})` : `ID ${encadrantId}`;
+      
+      // Vérifier si l'encadrant a des stagiaires
+      const stagiaires = allUsersData.filter(u => u.role === 'stagiaire' && u.encadrant_id === encadrantId);
+      if (stagiaires.length > 0) {
+        if (!confirm(`Cet encadrant a ${stagiaires.length} stagiaire(s) affecté(s).\n\nLes stagiaires seront désaffectés automatiquement.\n\nSupprimer définitivement l'encadrant ${label} ?\n\nCette action est irréversible.`)) {
+          return;
+        }
+      } else {
+        if (!confirm(`Supprimer définitivement l'encadrant ${label} ?\n\nCette action est irréversible.`)) {
+          return;
+        }
+      }
+      
+      try {
+        await apiJson('DELETE', `/api/users/${encadrantId}`);
+        toast('Encadrant supprimé avec succès.', 'success');
+        closeEncadrantDetailModal();
+        await loadUsersAdmin();
+        await loadStagiaires();
+      } catch (e) {
+        toast(e.message, 'error');
+      }
+    }
+
+    // =========================================================
+    // CHARGEMENT DES DONNÉES
+    // =========================================================
+    function renderUsersAdmin(rows) {
+  const container = document.getElementById('usersAdmin');
+  
+  // ✅ S'assurer que les stagiaires ont encadrant_id
+  allUsersData = rows.map(u => ({
+    ...u,
+    encadrant_id: u.encadrant_id || null
+  }));
+  
+  if (!rows || !rows.length) {
+    container.innerHTML = `<div class="admin-muted">Aucun utilisateur trouvé.</div>`;
+    return;
+  }
+      
+      const searchTerm = (document.getElementById('searchQ').value || '').trim().toLowerCase();
+      let filteredRows = rows;
+      
+      if (searchTerm) {
+        filteredRows = rows.filter(u => {
+          const username = (u.username || '').toLowerCase();
+          const email = (u.email || '').toLowerCase();
+          const prenom = (u.prenom || '').toLowerCase();
+          const nom = (u.nom || '').toLowerCase();
+          const fonction = (u.fonction || '').toLowerCase();
+          
+          return username.includes(searchTerm) || 
+                 email.includes(searchTerm) || 
+                 prenom.includes(searchTerm) || 
+                 nom.includes(searchTerm) ||
+                 fonction.includes(searchTerm) ||
+                 `${prenom} ${nom}`.includes(searchTerm) ||
+                 `${nom} ${prenom}`.includes(searchTerm);
+        });
+      }
+      
+      const meId = (window.__me && window.__me.id) ? Number(window.__me.id) : null;
+      
+      let html = `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
+          <span class="admin-muted">
+            <i class="fas fa-users"></i> ${filteredRows.length} utilisateur${filteredRows.length > 1 ? 's' : ''} trouvé${filteredRows.length > 1 ? 's' : ''}
+          </span>
+          <span class="admin-muted" style="font-size:11px;">
+            <i class="fas fa-filter"></i> Filtres actifs: 
+            ${document.getElementById('searchRole').value ? `Rôle: ${document.getElementById('searchRole').value} | ` : ''}
+            ${document.getElementById('searchDepartement').value ? `Département: ${document.getElementById('searchDepartement').value} | ` : ''}
+            ${document.getElementById('searchFonction').value ? `Fonction: ${document.getElementById('searchFonction').value}` : ''}
+            ${!document.getElementById('searchRole').value && !document.getElementById('searchDepartement').value && !document.getElementById('searchFonction').value ? 'Aucun' : ''}
+          </span>
+        </div>
+        <table class="table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Prénom</th>
+              <th>Nom</th>
+              <th>Username</th>
+              <th>Email</th>
+              <th>Rôle</th>
+              <th>Département</th>
+              <th>Fonction</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+      `;
+
+      filteredRows.forEach(u => {
+        const isLocked = (u.role === 'RH' || u.role === 'admin');
+        const isSelf = (meId !== null) && (Number(u.id) === meId);
+        const canDelete = !isSelf && (u.role !== 'admin');
+
+        const deleteBtn = canDelete ?
+          `<button class="btn btn-danger btn-sm" data-delete-user="${u.id}">🗑️ Supprimer</button>` :
+          `<span style="color:var(--text-muted);font-size:12px;">${isSelf ? 'Vous' : 'Protégé'}</span>`;
+
+        const usernameLink = u.username ? 
+          `<a href="javascript:void(0)" class="username-link" onclick="openUserDetailModal(${u.id})" title="Voir les détails de l'utilisateur">${u.username}</a>` :
+          `<span>${u.username || '-'}</span>`;
+
+        html += `
+          <tr>
+            <td>${u.id}</td>
+            <td>${u.prenom || '-'}</td>
+            <td>${u.nom || '-'}</td>
+            <td>${usernameLink}</td>
+            <td>
+ <td>
+   <a href="mailto:${u.email}" 
+      style="color: #ED1C24; text-decoration: underline; cursor: pointer; font-weight: 600;">
+      ${u.email}
+   </a>
+</td>
+</td>
+            <td>
+              <span style="display:inline-flex;align-items:center;gap:5px;background:${isLocked ? 'var(--primary-color,#2563eb)' : 'var(--gray-200,#e5e7eb)'};color:${isLocked ? '#fff' : 'var(--text-primary)'};padding:4px 12px;border-radius:6px;font-size:12px;font-weight:700;">
+                ${isLocked ? '🔒 ' : ''}${u.role}
+              </span>
+            </td>
+            <td>${u.departement || '-'}</td>
+            <td>${u.fonction || (u.role === 'stagiaire' ? 'Stagiaire' : '-')}</td>
+            <td style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+              <button class="btn btn-primary btn-sm" onclick="openUserDetailModal(${u.id})" title="Voir les détails">
+                <i class="fas fa-eye"></i> Détails
+              </button>
+              ${deleteBtn}
+            </td>
+          </tr>
+        `;
+      });
+
+      html += `</tbody></table>`;
+      container.innerHTML = html;
+      
+      container.querySelectorAll('[data-delete-user]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const userId = btn.getAttribute('data-delete-user');
+          const rowUser = rows.find(x => String(x.id) === String(userId));
+          const label = rowUser ? `${rowUser.username} (${rowUser.role})` : `ID ${userId}`;
+          if (!confirm(`Supprimer l'utilisateur ${label} ?\n\nCette action est irreversible.`)) {
+            return;
+          }
+          btn.disabled = true;
+          try {
+            await apiJson('DELETE', `/api/users/${userId}`);
+            await loadUsersAdmin();
+            toast('Utilisateur supprimé.', 'success');
+          } catch (e) {
+            toast(e.message, 'error');
+          } finally {
+            btn.disabled = false;
+          }
+        });
+      });
+    }
+
+    async function loadUsersAdmin() {
+      const searchInput = document.getElementById('searchQ');
+      const q = (searchInput.value || '').trim();
+      const role = document.getElementById('searchRole').value;
+      const departement = document.getElementById('searchDepartement').value;
+      const fonction = document.getElementById('searchFonction').value;
+      
+      const container = document.getElementById('usersAdmin');
+      container.innerHTML = `<div class="admin-muted"><i class="fas fa-spinner fa-spin"></i> Recherche en cours...</div>`;
+      
+      const params = new URLSearchParams();
+      if (q) params.set('q', q);
+      if (role) params.set('role', role);
+      if (departement) params.set('departement', departement);
+      if (fonction) params.set('fonction', fonction);
+      
+      try {
+        const rows = await apiGet('/api/admin/users' + (params.toString() ? ('?' + params.toString()) : ''));
+        renderUsersAdmin(rows);
+      } catch (e) {
+        container.innerHTML = `<div class="admin-error">❌ Erreur: ${e.message}</div>`;
+        toast(e.message, 'error');
+      }
+    }
+
+    // =========================================================
+    // GESTION DE L'AFFICHAGE CONDITIONNEL DES CHAMPS
+    // =========================================================
+    function setupConditionalFields() {
+      const roleSelect = document.getElementById('userRoleUnified');
+      const fonctionGroup = document.getElementById('fonctionGroup');
+      const typeStageGroup = document.getElementById('typeStageGroup');
+      const fonctionRequiredStar = document.getElementById('fonctionRequiredStar');
+      const typeStageRequiredStar = document.getElementById('typeStageRequiredStar');
+      const fonctionHelper = document.getElementById('fonctionHelper');
+      const typeStageHelper = document.getElementById('typeStageHelper');
+      const departementRequiredStar = document.getElementById('deptRequiredStar');
+
+      function updateFields() {
+        const role = roleSelect.value;
+
+        // Gestion du champ Fonction
+        if (role === 'stagiaire') {
+          fonctionGroup.classList.add('hidden-field');
+          fonctionGroup.style.display = 'none';
+          document.getElementById('userFonctionUnified').required = false;
+          if (fonctionRequiredStar) fonctionRequiredStar.style.display = 'none';
+          
+          typeStageGroup.classList.remove('hidden-field');
+          typeStageGroup.style.display = 'block';
+          document.getElementById('userTypeStageUnified').required = true;
+          if (typeStageRequiredStar) typeStageRequiredStar.style.display = 'inline';
+          if (typeStageHelper) {
+            typeStageHelper.textContent = 'Obligatoire pour les stagiaires';
+            typeStageHelper.style.color = 'var(--text-muted)';
+          }
+        } else {
+          fonctionGroup.classList.remove('hidden-field');
+          fonctionGroup.style.display = 'block';
+          document.getElementById('userFonctionUnified').required = true;
+          if (fonctionRequiredStar) fonctionRequiredStar.style.display = 'inline';
+          
+          if (role === 'encadrant') {
+            if (fonctionHelper) {
+              fonctionHelper.textContent = 'Obligatoire pour les encadrants';
+              fonctionHelper.style.color = 'var(--text-muted)';
+            }
+          } else {
+            if (fonctionHelper) {
+              fonctionHelper.textContent = 'Obligatoire pour ce rôle';
+              fonctionHelper.style.color = 'var(--text-muted)';
+            }
+          }
+          
+          typeStageGroup.classList.add('hidden-field');
+          typeStageGroup.style.display = 'none';
+          document.getElementById('userTypeStageUnified').required = false;
+          if (typeStageRequiredStar) typeStageRequiredStar.style.display = 'none';
+          document.getElementById('userTypeStageUnified').value = '';
+          if (typeStageHelper) {
+            typeStageHelper.textContent = 'Uniquement pour les stagiaires';
+            typeStageHelper.style.color = 'var(--text-muted)';
+          }
+        }
+
+        if (role === 'encadrant' || role === 'RH') {
+          document.getElementById('userDepartementUnified').required = true;
+          if (departementRequiredStar) departementRequiredStar.style.display = 'inline';
+        } else {
+          document.getElementById('userDepartementUnified').required = false;
+          if (departementRequiredStar) departementRequiredStar.style.display = 'none';
+        }
+      }
+
+      roleSelect.addEventListener('change', updateFields);
+      updateFields();
+    }
+
+    // =========================================================
+    // MODALE D'ÉDITION UTILISATEUR (pour le bouton Modifier)
+    // =========================================================
+    let editUserId = null;
+    let editUserOriginalRole = null;
+
+    async function openEditModal(userId) {
+      try {
+        const users = await apiGet('/api/admin/users');
+        const user = users.find(u => u.id === userId);
+        if (!user) {
+          toast('Utilisateur non trouvé.', 'error');
+          return;
+        }
+
+        editUserId = userId;
+        editUserOriginalRole = user.role;
+
+        document.getElementById('editUserId').value = user.id;
+        document.getElementById('editPrenom').value = user.prenom || '';
+        document.getElementById('editNom').value = user.nom || '';
+        document.getElementById('editUsername').value = user.username || '';
+        document.getElementById('editEmail').value = user.email || '';
+        document.getElementById('editRole').value = user.role || 'stagiaire';
+        document.getElementById('editDepartement').value = user.departement || '';
+        document.getElementById('editFonction').value = user.fonction || '';
+        document.getElementById('editPassword').value = '';
+        document.getElementById('editUserMsg').textContent = '';
+        document.getElementById('editUserMsg').className = 'admin-muted';
+
+        document.getElementById('editUsername').disabled = false;
+
+        const roleSelect = document.getElementById('editRole');
+        const roleWarning = document.getElementById('editRoleWarning');
+        const isLocked = (user.role === 'admin' || user.role === 'RH');
+
+        if (isLocked) {
+          roleSelect.disabled = true;
+          roleWarning.style.display = 'block';
+        } else {
+          roleSelect.disabled = false;
+          roleWarning.style.display = 'none';
+          const allowedRoles = ['stagiaire', 'encadrant', 'employé'];
+          roleSelect.innerHTML = '';
+          allowedRoles.forEach(r => {
+            const opt = document.createElement('option');
+            opt.value = r;
+            opt.textContent = r.charAt(0).toUpperCase() + r.slice(1);
+            if (r === user.role) opt.selected = true;
+            roleSelect.appendChild(opt);
+          });
+        }
+
+        lastFocusedAdminTrigger = document.activeElement;
+        document.getElementById('editUserModal').style.display = 'flex';
+        setTimeout(() => document.getElementById('editPrenom')?.focus(), 50);
+
+      } catch (e) {
+        toast('Erreur lors du chargement des données: ' + e.message, 'error');
+      }
+    }
+
+    function closeEditModal() {
+      document.getElementById('editUserModal').style.display = 'none';
+      editUserId = null;
+      editUserOriginalRole = null;
+      restoreAdminFocus();
+    }
+
+    document.getElementById('editUserModal').addEventListener('click', function(e) {
+      if (e.target === this) {
+        closeEditModal();
+      }
+    });
+
+    document.getElementById('btnSaveEditUser').addEventListener('click', async function() {
+      const msg = document.getElementById('editUserMsg');
+      msg.textContent = '';
+      msg.className = 'admin-muted';
+
+      const userId = document.getElementById('editUserId').value;
+      const prenom = document.getElementById('editPrenom').value.trim();
+      const nom = document.getElementById('editNom').value.trim();
+      const username = document.getElementById('editUsername').value.trim();
+      const email = document.getElementById('editEmail').value.trim();
+      const role = document.getElementById('editRole').value;
+      const departement = document.getElementById('editDepartement').value;
+      const fonction = document.getElementById('editFonction').value;
+      const password = document.getElementById('editPassword').value;
+
+      if (!prenom || !nom || !username || !email) {
+        msg.innerHTML = '<span class="admin-error">Veuillez remplir tous les champs obligatoires.</span>';
+        toast('Veuillez remplir tous les champs obligatoires.', 'error');
+        return;
+      }
+
+      if (!email.includes('@') || !email.includes('.')) {
+        msg.innerHTML = '<span class="admin-error">Email invalide.</span>';
+        toast('Email invalide.', 'error');
+        return;
+      }
+
+      try {
+        const users = await apiGet('/api/admin/users');
+        const existingUser = users.find(u => u.username.toLowerCase() === username.toLowerCase() && u.id != userId);
+        if (existingUser) {
+          msg.innerHTML = '<span class="admin-error">Ce nom d\'utilisateur est déjà pris.</span>';
+          toast('Ce nom d\'utilisateur est déjà pris.', 'error');
+          return;
+        }
+      } catch (e) {
+        // Ignorer
+      }
+
+      if (editUserOriginalRole === 'admin' || editUserOriginalRole === 'RH') {
+        if (role !== editUserOriginalRole) {
+          msg.innerHTML = '<span class="admin-error">❌ Modification du rôle d\'un admin ou RH interdite.</span>';
+          toast('Modification du rôle d\'un admin ou RH interdite.', 'error');
+          return;
+        }
+      }
+
+      const payload = {
+        username: username,
+        prenom: prenom,
+        nom: nom,
+        email: email.toLowerCase(),
+      };
+
+      const isLockedRole = (editUserOriginalRole === 'admin' || editUserOriginalRole === 'RH');
+      if (!isLockedRole) {
+        payload.role = role;
+      }
+
+      if (departement) {
+        payload.departement = departement;
+      }
+
+      if (fonction) {
+        payload.fonction = fonction;
+      }
+
+      if (password && password.length >= 6) {
+        payload.password = password;
+      } else if (password && password.length < 6) {
+        msg.innerHTML = '<span class="admin-error">Mot de passe trop court (min 6).</span>';
+        toast('Mot de passe trop court (min 6).', 'error');
+        return;
+      }
+
+      this.disabled = true;
+
+      try {
+        await apiJson('PUT', `/api/users/${userId}`, payload);
+        msg.innerHTML = `<span class="admin-ok">✅ Utilisateur modifié avec succès !</span>`;
+        toast('Utilisateur modifié avec succès.', 'success');
+        closeEditModal();
+        await loadUsersAdmin();
+        await loadStagiaires();
+      } catch (e) {
+        msg.innerHTML = `<span class="admin-error">❌ Erreur: ${e.message}</span>`;
+        toast(e.message, 'error');
+      } finally {
+        this.disabled = false;
+      }
+    });
+
+    // =========================================================
+    // CRÉATION D'UTILISATEUR UNIFIÉE
+    // =========================================================
+    async function createUserUnified() {
+      const msg = document.getElementById('createUserMsgUnified');
+      msg.textContent = '';
+      msg.className = 'admin-muted';
+
+      const role = document.getElementById('userRoleUnified').value;
+      const username = document.getElementById('userUsernameUnified').value.trim();
+      const prenom = document.getElementById('userPrenomUnified').value.trim();
+      const nom = document.getElementById('userNomUnified').value.trim();
+      const email = document.getElementById('userEmailUnified').value.trim();
+      const password = document.getElementById('userPasswordUnified').value || '';
+      const departement = document.getElementById('userDepartementUnified').value;
+      const fonction = document.getElementById('userFonctionUnified').value;
+      const type_stage = document.getElementById('userTypeStageUnified').value;
+      const cin = (document.getElementById('userCinUnified')?.value || '').trim();
+      const phone = (document.getElementById('userPhoneUnified')?.value || '').trim();
+      const adresse = (document.getElementById('userAdresseUnified')?.value || '').trim();
+
+      if (!username || !prenom || !nom || !email || !role) {
+        msg.innerHTML = '<span class="admin-error">Veuillez remplir tous les champs obligatoires (*).</span>';
+        toast('Veuillez remplir tous les champs obligatoires.', 'error');
+        return;
+      }
+
+      if (/\s/.test(username)) {
+        msg.innerHTML = '<span class="admin-error">Le nom d\'utilisateur ne peut pas contenir d\'espaces.</span>';
+        toast('Le nom d\'utilisateur ne peut pas contenir d\'espaces.', 'error');
+        return;
+      }
+
+      try {
+        const users = await apiGet('/api/admin/users');
+        if (users.find(u => u.username.toLowerCase() === username.toLowerCase())) {
+          msg.innerHTML = '<span class="admin-error">Ce nom d\'utilisateur est déjà pris.</span>';
+          toast('Ce nom d\'utilisateur est déjà pris.', 'error');
+          return;
+        }
+      } catch (e) {
+        // Ignorer
+      }
+
+      if (!email.includes('@') || !email.includes('.')) {
+        msg.innerHTML = '<span class="admin-error">Email invalide.</span>';
+        toast('Email invalide.', 'error');
+        return;
+      }
+
+      // Validation des champs en fonction du rôle
+      if (role === 'encadrant' || role === 'RH') {
+        if (!departement) {
+          msg.innerHTML = '<span class="admin-error">Le département est requis pour les encadrants et les RH.</span>';
+          toast('Le département est requis pour les encadrants et les RH.', 'error');
+          return;
+        }
+        if (!fonction) {
+          msg.innerHTML = '<span class="admin-error">La fonction est requise pour ce rôle.</span>';
+          toast('La fonction est requise pour ce rôle.', 'error');
+          return;
+        }
+      } else if (role === 'stagiaire') {
+        if (!type_stage) {
+          msg.innerHTML = '<span class="admin-error">Veuillez sélectionner un type de stage pour le stagiaire.</span>';
+          toast('Veuillez sélectionner un type de stage pour le stagiaire.', 'error');
+          return;
+        }
+      } else if (role === 'employé') {
+        if (!fonction) {
+          msg.innerHTML = '<span class="admin-error">La fonction est requise pour un employé.</span>';
+          toast('La fonction est requise pour un employé.', 'error');
+          return;
+        }
+      }
+
+      const finalPassword = password || generatePassword();
+
+      const btn = document.getElementById('btnCreateUserUnified');
+      btn.disabled = true;
+
+      try {
+        let endpoint = '/api/admin/users';
+        let payload = {
+          username: username,
+          prenom: prenom,
+          nom: nom,
+          email: email.toLowerCase(),
+          password: finalPassword,
+          role: role,
+          cin: cin,
+          phone: phone,
+          adresse: adresse
+        };
+
+        if (departement) payload.departement = departement;
+        if (fonction) payload.fonction = fonction;
+        if (role === 'stagiaire') {
+          payload.fonction = 'Stagiaire';
+          payload.type_stage = type_stage;
+        }
+
+        await apiJson('POST', endpoint, payload);
+
+        const roleLabels = { 'stagiaire': 'Stagiaire', 'encadrant': 'Encadrant', 'employé': 'Employé', 'RH': 'RH' };
+
+        msg.innerHTML = `
+          <span class="admin-ok">✅ Compte ${roleLabels[role] || role} créé avec succès !</span>
+          <br>
+          <span style="font-size:12px;">
+            👤 Username: <strong>${username}</strong>
+            ${departement ? ` |  Département: <strong>${departement}</strong>` : ''}
+            ${fonction ? ` |  Fonction: <strong>${fonction}</strong>` : ''}
+            ${type_stage ? ` |  Type de stage: <strong>${type_stage}</strong>` : ''}
+            <br>
+            <span style="color:var(--text-muted);font-size:11px;display:block;margin-top:4px;">
+              📧 Les identifiants de connexion ont été envoyés par email à <strong>${email}</strong>.
+            </span>
+          </span>
+        `;
+        toast(`Compte ${role} créé avec succès !`, 'success');
+
+        document.getElementById('userUsernameUnified').value = '';
+        document.getElementById('userPrenomUnified').value = '';
+        document.getElementById('userNomUnified').value = '';
+        document.getElementById('userEmailUnified').value = '';
+        document.getElementById('userPasswordUnified').value = '';
+        document.getElementById('userDepartementUnified').value = '';
+        document.getElementById('userRoleUnified').value = 'stagiaire';
+        document.getElementById('userFonctionUnified').value = '';
+        document.getElementById('userTypeStageUnified').value = '';
+        if (document.getElementById('userCinUnified')) document.getElementById('userCinUnified').value = '';
+        if (document.getElementById('userPhoneUnified')) document.getElementById('userPhoneUnified').value = '';
+        if (document.getElementById('userAdresseUnified')) document.getElementById('userAdresseUnified').value = '';
+
+        await loadUsersAdmin();
+        await loadStagiaires();
+
+        const overview = await apiGet('/api/admin/overview');
+        renderCards(overview.counts);
+
+      } catch (e) {
+        msg.innerHTML = `<span class="admin-error">❌ Erreur: ${e.message}</span>`;
+        toast(e.message, 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function generatePassword(length = 12) {
+      const chars = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%';
+      let password = '';
+      for (let i = 0; i < length; i++) {
+        password += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+      return password;
+    }
+
+    // =========================================================
+    // GRAPHIQUES
+    // =========================================================
+    function cssVar(name, fallback) {
+      const v = getComputedStyle(document.documentElement).getPropertyValue(name);
+      return (v && v.trim()) ? v.trim() : fallback;
+    }
+
+    function hexToRgba(hex, a) {
+      const h = (hex || '').replace('#', '').trim();
+      if (h.length !== 6) return `rgba(37,99,235,${a})`;
+      const r = parseInt(h.slice(0, 2), 16);
+      const g = parseInt(h.slice(2, 4), 16);
+      const b = parseInt(h.slice(4, 6), 16);
+      return `rgba(${r},${g},${b},${a})`;
+    }
+
+    function renderCharts(overview) {
+      if (!window.Chart || !overview || !overview.charts) return;
+      const primary = cssVar('--esprit-red', '#ED1C24');
+      const accent = cssVar('--status-success', '#15803D');
+      const info = cssVar('--info-600', '#2563EB');
+      const warning = cssVar('--warning-600', '#D97706');
+
+      const roles = overview.charts.users_by_role || {};
+      const ctxR = document.getElementById('chartRoles');
+      if (ctxR) {
+        new Chart(ctxR, {
+          type: 'doughnut',
+          data: {
+            labels: Object.keys(roles),
+            datasets: [{
+              data: Object.values(roles),
+              backgroundColor: [info, primary, accent, warning].map((c) => hexToRgba(c, .75)),
+              borderColor: [info, primary, accent, warning],
+              borderWidth: 1,
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: { duration: 900, easing: 'easeOutQuart' },
+            plugins: { legend: { position: 'bottom' } }
+          }
+        });
+      }
+
+      const att = overview.charts.attestations_by_status || {};
+      const ctxS = document.getElementById('chartAttest');
+      if (ctxS) {
+        new Chart(ctxS, {
+          type: 'bar',
+          data: {
+            labels: Object.keys(att),
+            datasets: [{
+              label: 'Attestations',
+              data: Object.values(att),
+              backgroundColor: hexToRgba(accent, .35),
+              borderColor: accent,
+              borderWidth: 1.5,
+              borderRadius: 6,
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: { duration: 900, easing: 'easeOutQuart' },
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+          }
+        });
+      }
+    }
+
+    // =========================================================
+    // INITIALISATION
+    // =========================================================
+    async function init() {
+      const status = document.getElementById('status');
+
+      const me = await apiGet('/api/user');
+      if (!me.authenticated || !me.user || me.user.role !== 'admin') {
+        status.innerHTML = `<div class="error">Accès refusé (admin uniquement).</div>`;
+        return;
+      }
+
+      window.__me = me.user;
+
+      const overview = await apiGet('/api/admin/overview');
+      renderCards(overview.counts);
+      renderCharts(overview);
+
+      await loadUsersAdmin();
+      await loadStagiaires();
+
+      status.innerHTML = `<span class="admin-ok">Connecté en admin:</span> <code>${me.user.email}</code>`;
+    }
+
+    // =========================================================
+    // ÉVÉNEMENTS
+    // =========================================================
+    document.addEventListener('DOMContentLoaded', function() {
+      setupConditionalFields();
+
+      document.getElementById('searchStagiaire').addEventListener('input', applyFilters);
+      document.getElementById('filterEncadrant').addEventListener('change', applyFilters);
+      document.getElementById('filterTypeStage').addEventListener('change', applyFilters);
+      document.getElementById('filterStatut').addEventListener('change', applyFilters);
+      document.getElementById('btnRefreshStagiaires').addEventListener('click', loadStagiaires);
+    });
+
+    document.getElementById('btnLogout').addEventListener('click', async () => {
+      try { await fetch('/api/logout', { method: 'POST', credentials: 'include' }); } finally { window.location.href = '/'; }
+    });
+
+    document.getElementById('searchQ').addEventListener('input', function() {
+      clearTimeout(this._searchTimeout);
+      this._searchTimeout = setTimeout(() => {
+        loadUsersAdmin().catch(e => toast(e.message, 'error'));
+      }, 300);
+    });
+
+    document.getElementById('searchRole').addEventListener('change', function() {
+      loadUsersAdmin().catch(e => toast(e.message, 'error'));
+    });
+
+    document.getElementById('searchDepartement').addEventListener('change', function() {
+      loadUsersAdmin().catch(e => toast(e.message, 'error'));
+    });
+
+    document.getElementById('searchFonction').addEventListener('change', function() {
+      loadUsersAdmin().catch(e => toast(e.message, 'error'));
+    });
+
+    document.getElementById('searchQ').addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') {
+        clearTimeout(this._searchTimeout);
+        loadUsersAdmin().catch(e => toast(e.message, 'error'));
+      }
+    });
+
+    document.getElementById('btnResetFilters').addEventListener('click', function() {
+      document.getElementById('searchQ').value = '';
+      document.getElementById('searchRole').value = '';
+      document.getElementById('searchDepartement').value = '';
+      document.getElementById('searchFonction').value = '';
+      loadUsersAdmin().catch(e => toast(e.message, 'error'));
+      toast('Filtres réinitialisés', 'info');
+    });
+
+    document.getElementById('btnCreateUserUnified').addEventListener('click', createUserUnified);
+
+    ['userUsernameUnified', 'userPrenomUnified', 'userNomUnified', 'userEmailUnified', 'userPasswordUnified', 'userCinUnified', 'userPhoneUnified', 'userAdresseUnified'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.addEventListener('keypress', function(e) {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            document.getElementById('btnCreateUserUnified').click();
+          }
+        });
+      }
+    });
+
+    document.getElementById('btnClearFormUnified').addEventListener('click', () => {
+      document.getElementById('userUsernameUnified').value = '';
+      document.getElementById('userPrenomUnified').value = '';
+      document.getElementById('userNomUnified').value = '';
+      document.getElementById('userEmailUnified').value = '';
+      document.getElementById('userPasswordUnified').value = '';
+      document.getElementById('userDepartementUnified').value = '';
+      document.getElementById('userRoleUnified').value = 'stagiaire';
+      document.getElementById('userFonctionUnified').value = '';
+      document.getElementById('userTypeStageUnified').value = '';
+      if (document.getElementById('userCinUnified')) document.getElementById('userCinUnified').value = '';
+      if (document.getElementById('userPhoneUnified')) document.getElementById('userPhoneUnified').value = '';
+      if (document.getElementById('userAdresseUnified')) document.getElementById('userAdresseUnified').value = '';
+      document.getElementById('createUserMsgUnified').textContent = '';
+      document.getElementById('createUserMsgUnified').className = 'admin-muted';
+      toast('Formulaire réinitialisé', 'info');
+    });
+
+    // Gestion du thème sombre/clair persistant
+    const savedAdminTheme = localStorage.getItem('app_theme') || (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    document.documentElement.setAttribute('data-theme', savedAdminTheme);
+    function updateAdminThemeUI(t) {
+      const icon = document.getElementById('themeIcon');
+      const label = document.getElementById('themeLabel');
+      if (icon && label) {
+        if (t === 'dark') {
+          icon.className = 'fas fa-sun text-warning';
+          label.textContent = 'Clair';
+        } else {
+          icon.className = 'fas fa-moon';
+          label.textContent = 'Sombre';
+        }
+      }
+    }
+    updateAdminThemeUI(savedAdminTheme);
+    document.getElementById('btnThemeToggle')?.addEventListener('click', () => {
+      const current = document.documentElement.getAttribute('data-theme') || 'light';
+      const next = current === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem('app_theme', next);
+      updateAdminThemeUI(next);
+    });
+
+    // Fermeture modale avec touche Escape et Focus Trap (WCAG 2.2 AA)
+    window.addEventListener('keydown', (e) => {
+      const openModal = [
+        document.getElementById('editUserModal'),
+        document.getElementById('stagiaireModal'),
+        document.getElementById('userDetailModal'),
+        document.getElementById('encadrantDetailModal')
+      ].find(m => m && m.style.display !== 'none');
+
+      if (!openModal) return;
+
+      if (e.key === 'Escape') {
+        if (openModal.id === 'editUserModal') closeEditModal();
+        else if (openModal.id === 'stagiaireModal') closeStagiaireModal();
+        else if (openModal.id === 'userDetailModal') closeUserDetailModal();
+        else if (openModal.id === 'encadrantDetailModal') closeEncadrantDetailModal();
+      } else if (e.key === 'Tab') {
+        const focusables = Array.from(openModal.querySelectorAll(
+          'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        )).filter(el => el.offsetParent !== null);
+        if (focusables.length > 0) {
+          const first = focusables[0];
+          const last = focusables[focusables.length - 1];
+          if (e.shiftKey) {
+            if (document.activeElement === first || !openModal.contains(document.activeElement)) {
+              e.preventDefault();
+              last.focus();
+            }
+          } else {
+            if (document.activeElement === last || !openModal.contains(document.activeElement)) {
+              e.preventDefault();
+              first.focus();
+            }
+          }
+        }
+      }
+    });
+
+    init().catch(err => {
+      document.getElementById('status').innerHTML = `<div class="admin-error">Erreur: ${err.message}</div>`;
+    });
+  </script>
+</body>
+
+</html>

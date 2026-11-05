@@ -1,0 +1,29 @@
+# Fichiers sensibles
+.env
+.env.*
+instance/
+*.db
+*.sqlite3
+
+# Fichiers de données volumineux
+*.xlsx
+*.csv
+*.pdf
+*.npy
+
+# Fichiers Python compilés
+__pycache__/
+*.pyc
+*.pyo
+
+# Logs
+logs/
+*.log
+
+# Storage
+storage/
+final 2000/storage/
+
+# IDE
+.vscode/
+.idea/

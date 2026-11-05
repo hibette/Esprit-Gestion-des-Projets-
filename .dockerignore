@@ -1,0 +1,48 @@
+# Version control and IDE
+.git
+.gitignore
+.vscode
+.idea
+
+# Virtual environments
+.venv
+venv
+env
+ENV
+
+# Python cache and bytecode
+__pycache__
+*.py[cod]
+*$py.class
+*.so
+.pytest_cache
+
+# Environment and secrets
+.env
+.env.*
+!.env.docker.example
+
+# Local databases and runtime state
+instance/
+*.db
+*.sqlite
+*.sqlite3
+
+# Runtime storage, logs, and generated documents
+logs/
+*.log
+storage/
+pdfs/
+
+# Confidential / legacy Ooredoo datasets and temporary files
+final 2000/
+*.xlsx
+*.xls
+*.csv
+hh
+
+# Test suites not required in production image
+Tests/
+
+# Backups and documentation artifacts
+backup*

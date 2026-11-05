@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>API Test</title>
+</head>
+<body>
+    <h1>API Test Page</h1>
+    <button onclick="testAuth()">Test Auth</button>
+    <button onclick="testUsers()">Test Users</button>
+    <button onclick="testAttestations()">Test Attestations</button>
+    <div id="results"></div>
+
+    <script src="https://unpkg.com/axios@1.6.0/dist/axios.min.js"></script>
+    <script>
+        axios.defaults.withCredentials = true;
+        
+        function log(message, data = null) {
+            const div = document.getElementById('results');
+            const entry = document.createElement('div');
+            entry.innerHTML = `<strong>${new Date().toLocaleTimeString()}</strong>: ${message}`;
+            if (data) {
+                entry.innerHTML += `<pre>${JSON.stringify(data, null, 2)}</pre>`;
+            }
+            div.appendChild(entry);
+        }
+
+        async function testAuth() {
+            try {
+                const response = await axios.get('/api/user');
+                log('Auth test result:', response.data);
+            } catch (err) {
+                log('Auth test error:', err.response?.data || err.message);
+            }
+        }
+
+        async function testUsers() {
+            try {
+                const response = await axios.get('/api/users');
+                log('Users test result:', response.data);
+            } catch (err) {
+                log('Users test error:', err.response?.data || err.message);
+            }
+        }
+
+        async function testAttestations() {
+            try {
+                const response = await axios.get('/api/attestations-stage');
+                log('Attestations test result:', response.data);
+            } catch (err) {
+                log('Attestations test error:', err.response?.data || err.message);
+            }
+        }
+    </script>
+</body>
+</html>

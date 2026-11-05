@@ -1,0 +1,117 @@
+services:
+  app:
+    image: internship_app:latest
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: internship_app
+    restart: unless-stopped
+    env_file:
+      - path: .env.docker
+        required: false
+    environment:
+      - PORT=5000
+      - FLASK_ENV=${FLASK_ENV:-production}
+      - FLASK_DEBUG=${FLASK_DEBUG:-0}
+      - SECRET_KEY=${SECRET_KEY:-dev-insecure-docker-secret-change-me}
+      - DOCKER_MODE=true
+      - REQUIRE_POSTGRES=true
+      - POSTGRES_USER=${POSTGRES_USER:-appuser}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-change-this-postgres-password}
+      - POSTGRES_DB=${POSTGRES_DB:-internship_mgmt}
+      - POSTGRES_HOST=db
+      - POSTGRES_PORT=5432
+      - DATABASE_URL=${DOCKER_DATABASE_URL:-}
+      - MAIL_SUPPRESS_SEND=${MAIL_SUPPRESS_SEND:-true}
+      - MAIL_SERVER=${MAIL_SERVER:-mailpit}
+      - MAIL_PORT=${MAIL_PORT:-1025}
+      - MAIL_USE_TLS=${MAIL_USE_TLS:-false}
+      - MAIL_USE_SSL=${MAIL_USE_SSL:-false}
+      - HF_MODEL_REVISION=1110a243fdf4706b3f48f1d95db1a4f5529b4d41
+      - HF_HUB_OFFLINE=1
+      - TRANSFORMERS_OFFLINE=1
+      - HF_HOME=/opt/huggingface_cache
+    ports:
+      - "5000:5000"
+    volumes:
+      - app_storage:/app/storage
+      - app_logs:/app/logs
+      # Mount authorized academic datasets for Chatbot (read-only):
+      - type: bind
+        source: ./dataset_2025_encadrants_5000.xlsx
+        target: /app/dataset_2025_encadrants_5000.xlsx
+        read_only: true
+      - type: bind
+        source: ./stagiaires_final.xlsx
+        target: /app/stagiaires_final.xlsx
+        read_only: true
+      # NOTE: employes_ooredoo_5000.xlsx contains third-party corporate data and is
+      # intentionally excluded from default container mounts to adhere to confidentiality
+      # and compliance guidelines. The chatbot service degrades gracefully when this dataset is omitted.
+      # If authorized for local testing, it can be mounted as:
+      # - type: bind
+      #   source: ./employes_ooredoo_5000.xlsx
+      #   target: /app/employes_ooredoo_5000.xlsx
+      #   read_only: true
+    networks:
+      - internship_network
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:5000/api/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+  db:
+    image: postgres:16-alpine
+    container_name: internship_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-appuser}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-this-postgres-password}
+      POSTGRES_DB: ${POSTGRES_DB:-internship_mgmt}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    # Le port 5432 reste interne au réseau privé internship_network.
+    # Cela évite toute collision avec un éventuel PostgreSQL local sur la machine hôte.
+    # Pour l'exposer temporairement sur l'hôte (ex: DBeaver, psql), décommentez la ligne ci-dessous :
+    # ports:
+    #   - "127.0.0.1:5432:5432"
+    networks:
+      - internship_network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: internship_mailpit
+    restart: unless-stopped
+    ports:
+      - "1025:1025"  # Port SMTP
+      - "8025:8025"  # Interface Web pour consulter les emails capturés
+    environment:
+      MP_DATA_FILE: ""
+      MP_SMTP_AUTH_ACCEPT_ANY: 1
+      MP_SMTP_AUTH_ALLOW_INSECURE: 1
+    networks:
+      - internship_network
+
+volumes:
+  postgres_data:
+    name: internship_postgres_data
+  app_storage:
+    name: internship_app_storage
+  app_logs:
+    name: internship_app_logs
+
+networks:
+  internship_network:
+    name: internship_network
+    driver: bridge
