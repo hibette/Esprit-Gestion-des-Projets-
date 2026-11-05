@@ -27,3 +27,7 @@ final 2000/storage/
 # IDE
 .vscode/
 .idea/
+
+# Environnements virtuels Python
+.venv/
+venv/
